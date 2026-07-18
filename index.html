@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ingredia — Vos ingrédients ont déjà une recette en tête</title>
+<meta name="description" content="Indiquez ce que vous avez chez vous, Ingredia trouve instantanément les recettes que vous pouvez cuisiner maintenant. Recherche intelligente, substitutions, inspiration.">
+<meta name="theme-color" content="#0c0d0b">
+<meta property="og:title" content="Ingredia — Cuisinez avec ce que vous avez">
+<meta property="og:description" content="La plateforme de recettes qui part de vos ingrédients, pas l'inverse.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   INGREDIA — design tokens
+   ink / paper / stone / moss / sprout — palette ancrée dans le
+   vivant (encre, papier, pierre, mousse, pousse) plutôt que des
+   noms génériques "primary/accent".
+   ============================================================ */
+:root{
+  --ink:#0c0d0b;
+  --ink-1:#141613;
+  --ink-2:#1d201c;
+  --paper:#f6f5f1;
+  --paper-1:#ffffff;
+  --paper-2:#ebe9e2;
+  --stone:#8b8d84;
+  --stone-soft:#5c5e57;
+  --moss:#3e6b4e;
+  --moss-bright:#4f8a63;
+  --sprout:#8fd9a8;
+  --line:rgba(246,245,241,0.1);
+  --line-strong:rgba(246,245,241,0.18);
+
+  --bg:var(--ink);
+  --bg-1:var(--ink-1);
+  --bg-2:var(--ink-2);
+  --fg:var(--paper);
+  --fg-dim:var(--stone);
+  --fg-faint:#5f625b;
+  --surface:var(--ink-1);
+  --surface-2:var(--ink-2);
+  --border:var(--line);
+  --border-strong:var(--line-strong);
+  --accent:var(--sprout);
+  --accent-deep:var(--moss-bright);
+  --on-accent:#08140d;
+  --shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  --radius-s:10px;
+  --radius-m:16px;
+  --radius-l:26px;
+  --font-display:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'Manrope',system-ui,sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --ease:cubic-bezier(.16,.8,.3,1);
+  --ease-soft:cubic-bezier(.4,0,.2,1);
+}
+html[data-theme="light"]{
+  --bg:var(--paper);
+  --bg-1:var(--paper-1);
+  --bg-2:var(--paper-2);
+  --fg:#15170f;
+  --fg-dim:var(--stone-soft);
+  --fg-faint:#8b8d84;
+  --surface:var(--paper-1);
+  --surface-2:var(--paper-2);
+  --border:rgba(20,22,15,0.1);
+  --border-strong:rgba(20,22,15,0.18);
+  --accent:var(--moss);
+  --accent-deep:#2f5540;
+  --on-accent:#f4fbf6;
+  --shadow:0 20px 50px -22px rgba(20,22,15,0.25);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  transition:background .4s var(--ease-soft),color .4s var(--ease-soft);
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+input{font:inherit;color:inherit;background:none;border:none;outline:none}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;letter-spacing:-0.02em;line-height:1.08}
+.mono{font-family:var(--font-mono)}
+.container{max-width:1220px;margin:0 auto;padding:0 32px}
+@media (max-width:640px){ .container{padding:0 20px} }
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 26px;border-radius:100px;font-weight:600;font-size:15px;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),background .3s,color .3s,border-color .3s;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 0 rgba(0,0,0,0.05) inset;}
+.btn-primary:hover{transform:translateY(-2px) scale(1.025);box-shadow:0 14px 34px -10px var(--accent-deep);}
+.btn-primary:active{transform:translateY(0) scale(0.99)}
+.btn-ghost{border:1px solid var(--border-strong);color:var(--fg)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.btn-icon{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);transition:all .3s var(--ease)}
+.btn-icon:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px) rotate(-4deg)}
+.btn-icon svg{width:19px;height:19px}
+.btn-text{font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.btn-text svg{width:16px;height:16px;transition:transform .3s var(--ease)}
+.btn-text:hover svg{transform:translateX(4px)}
+
+/* ---------- header ---------- */
+.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 32px;
+  backdrop-filter:blur(14px);
+  background:color-mix(in srgb, var(--bg) 72%, transparent);
+  border-bottom:1px solid transparent;
+  transition:border-color .4s,background .4s;
+}
+.site-header.scrolled{border-bottom-color:var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:20px;letter-spacing:-0.01em}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-mark svg{width:17px;height:17px;color:var(--on-accent)}
+.main-nav{display:flex;align-items:center;gap:6px}
+.main-nav a{padding:10px 16px;border-radius:100px;font-size:14.5px;font-weight:600;color:var(--fg-dim);transition:all .25s}
+.main-nav a:hover{color:var(--fg);background:var(--surface-2)}
+.header-actions{display:flex;align-items:center;gap:10px}
+.nav-toggle{display:none}
+@media (max-width:900px){
+  .main-nav{display:none}
+  .header-cta{display:none}
+}
+
+/* ---------- hero ---------- */
+.hero{
+  position:relative;min-height:100svh;display:flex;align-items:center;
+  padding:120px 32px 80px;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(60% 50% at 78% 24%, color-mix(in srgb, var(--moss) 22%, transparent), transparent 70%),
+    radial-gradient(50% 45% at 15% 80%, color-mix(in srgb, var(--sprout) 12%, transparent), transparent 70%);
+}
+#hero-canvas{position:absolute;inset:0;z-index:1;width:100%;height:100%;opacity:0;transition:opacity 1.4s var(--ease)}
+#hero-canvas.ready{opacity:1}
+#hero-canvas.static-fallback{display:none}
+.hero-inner{position:relative;z-index:2;max-width:640px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);
+  font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
+  padding:7px 14px;border:1px solid var(--border-strong);border-radius:100px;margin-bottom:26px;
+}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent)}
+.hero h1{font-size:clamp(2.6rem,5.4vw,4.4rem);margin-bottom:22px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lede{font-size:19px;color:var(--fg-dim);max-width:480px;margin-bottom:38px;line-height:1.6}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:56px}
+.hero-stats{display:flex;gap:34px;flex-wrap:wrap}
+.hero-stat b{display:block;font-family:var(--font-mono);font-size:26px;color:var(--fg)}
+.hero-stat span{font-size:13px;color:var(--fg-faint)}
+.scroll-cue{
+  position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--fg-faint);font-size:12px;font-family:var(--font-mono);
+  animation:cueFloat 2.6s ease-in-out infinite;
+}
+@keyframes cueFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,8px)}}
+.scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--fg-faint),transparent)}
+@media (prefers-reduced-motion:reduce){ .scroll-cue{animation:none} }
+@media (max-width:640px){ .hero{padding-top:110px} .hero-stats{gap:22px} }
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:translateY(0)}
+@media (prefers-reduced-motion:reduce){ .reveal{opacity:1;transform:none;transition:none} }
+
+/* ---------- section shell ---------- */
+.section{padding:120px 0}
+.section-head{max-width:620px;margin-bottom:56px}
+.section-kicker{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:block}
+.section-head h2{font-size:clamp(1.9rem,3.4vw,2.7rem);margin-bottom:16px}
+.section-head p{color:var(--fg-dim);font-size:17px;line-height:1.6}
+@media (max-width:640px){ .section{padding:80px 0} }
+
+/* ---------- ingredients section ---------- */
+.ingredients-section{background:var(--bg-1);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.picker{display:grid;grid-template-columns:1fr;gap:36px}
+.search-row{display:flex;gap:12px;position:relative}
+.search-box{
+  flex:1;display:flex;align-items:center;gap:12px;background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:100px;padding:6px 8px 6px 22px;
+  transition:border-color .25s,box-shadow .25s;
+}
+.search-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent)}
+.search-box svg{width:19px;height:19px;color:var(--fg-faint);flex-shrink:0}
+.search-box input{flex:1;padding:12px 4px;font-size:15.5px}
+.search-box input::placeholder{color:var(--fg-faint)}
+.cam-btn{position:relative}
+.autocomplete{
+  position:absolute;top:calc(100% + 10px);left:0;right:64px;background:var(--surface);
+  border:1px solid var(--border-strong);border-radius:var(--radius-m);box-shadow:var(--shadow);
+  overflow:hidden;z-index:20;display:none;max-height:320px;overflow-y:auto;
+}
+.autocomplete.open{display:block}
+.ac-item{display:flex;align-items:center;gap:12px;padding:12px 18px;font-size:14.5px;cursor:pointer;transition:background .15s}
+.ac-item:hover,.ac-item.active{background:var(--surface-2)}
+.ac-item .em{font-size:18px;width:24px;text-align:center}
+.ac-item .cat{margin-left:auto;font-size:11.5px;color:var(--fg-faint);font-family:var(--font-mono)}
+.ac-empty{padding:16px 18px;color:var(--fg-faint);font-size:14px}
+
+.cat-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.cat-tab{padding:9px 16px;border-radius:100px;font-size:13.5px;font-weight:600;border:1px solid var(--border);color:var(--fg-dim);transition:all .2s}
+.cat-tab:hover{border-color:var(--border-strong);color:var(--fg)}
+.cat-tab.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+.ingredient-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.ing-chip{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--radius-s);
+  border:1px solid var(--border);background:var(--surface);font-size:13.5px;font-weight:600;
+  transition:all .2s var(--ease);text-align:left;
+}
+.ing-chip:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.ing-chip .em{font-size:17px}
+.ing-chip.selected{background:color-mix(in srgb, var(--accent) 16%, var(--surface));border-color:var(--accent);color:var(--fg)}
+
+.selected-panel{
+  position:sticky;bottom:20px;background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--radius-l);padding:20px 24px;box-shadow:var(--shadow);
+}
+.selected-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.selected-head h3{font-size:15px;font-family:var(--font-body);font-weight:700}
+.selected-count{font-family:var(--font-mono);color:var(--accent)}
+.selected-chips{display:flex;flex-wrap:wrap;gap:8px;min-height:20px}
+.sel-chip{display:flex;align-items:center;gap:8px;background:var(--surface-2);padding:7px 8px 7px 13px;border-radius:100px;font-size:13px;font-weight:600}
+.sel-chip button{display:flex;width:18px;height:18px;border-radius:50%;background:var(--border-strong);align-items:center;justify-content:center;transition:background .2s}
+.sel-chip button:hover{background:var(--accent);color:var(--on-accent)}
+.sel-chip button svg{width:10px;height:10px}
+.empty-hint{color:var(--fg-faint);font-size:13.5px}
+
+.smart-suggest{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px dashed var(--border)}
+.smart-suggest .lbl{font-size:12.5px;color:var(--fg-faint);font-family:var(--font-mono);white-space:nowrap}
+.suggest-chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:100px;background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px dashed var(--accent);font-size:12.5px;font-weight:700;color:var(--accent)}
+.suggest-chip:hover{background:color-mix(in srgb, var(--accent) 22%, transparent)}
+
+/* ---------- results toolbar ---------- */
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+.result-count{font-size:15px}
+.result-count b{font-family:var(--font-mono);color:var(--accent);font-weight:700}
+.toolbar-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.select-wrap{position:relative}
+.select-btn{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:100px;font-size:13.5px;font-weight:600}
+.select-btn svg{width:14px;height:14px;color:var(--fg-faint)}
+.select-menu{position:absolute;top:calc(100% + 8px);right:0;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-m);box-shadow:var(--shadow);min-width:190px;overflow:hidden;z-index:15;display:none}
+.select-menu.open{display:block}
+.select-menu button{display:block;width:100%;text-align:left;padding:11px 16px;font-size:13.5px;transition:background .15s}
+.select-menu button:hover{background:var(--surface-2)}
+.select-menu button.active{color:var(--accent);font-weight:700}
+.filter-pill{padding:10px 16px;border:1px solid var(--border);border-radius:100px;font-size:13px;font-weight:600;color:var(--fg-dim)}
+.filter-pill.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* ---------- recipe cards ---------- */
+.recipe-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:22px}
+.recipe-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-m);
+  overflow:hidden;cursor:pointer;transition:transform .4s var(--ease),border-color .3s,box-shadow .4s var(--ease);
+  display:flex;flex-direction:column;
+}
+.recipe-card:hover{transform:translateY(-5px);border-color:var(--border-strong);box-shadow:var(--shadow)}
+.card-photo{aspect-ratio:4/3;position:relative;overflow:hidden;background:var(--surface-2)}
+.photo-art{position:absolute;inset:0;width:100%;height:100%}
+.photo-art svg{width:100%;height:100%;display:block}
+.photo-real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.card-badge{position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:100px;font-family:var(--font-mono);font-size:11.5px;font-weight:700;backdrop-filter:blur(6px)}
+.badge-100{background:color-mix(in srgb, var(--accent) 88%, black 0%);color:var(--on-accent)}
+.badge-partial{background:rgba(20,22,15,0.55);color:#fff}
+.card-fav{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(20,22,15,0.4);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .25s}
+.card-fav:hover{transform:scale(1.1)}
+.card-fav svg{width:16px;height:16px}
+.card-fav.active svg{fill:#fff}
+.card-body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card-title{font-family:var(--font-display);font-size:17px;font-weight:600;line-height:1.25}
+.card-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--fg-dim);font-family:var(--font-mono)}
+.card-meta span{display:flex;align-items:center;gap:5px}
+.card-meta svg{width:13px;height:13px}
+.card-missing{font-size:12.5px;color:var(--fg-faint);padding-top:8px;border-top:1px solid var(--border)}
+.card-missing b{color:var(--fg-dim);font-weight:700}
+.card-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.tag{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:4px 8px;border-radius:5px;background:var(--surface-2);color:var(--fg-dim)}
+.empty-state{padding:70px 20px;text-align:center;color:var(--fg-faint)}
+.empty-state svg{width:44px;height:44px;margin:0 auto 18px;opacity:.5}
+.empty-state h3{font-family:var(--font-body);font-size:17px;color:var(--fg-dim);margin-bottom:8px}
+
+/* ---------- inspiration ---------- */
+.insp-pills{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.insp-pill{padding:11px 20px;border-radius:100px;border:1px solid var(--border);font-size:13.5px;font-weight:700}
+.insp-pill.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* ---------- history / favorites strip ---------- */
+.strip{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.strip-card{flex:0 0 auto;width:168px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);padding:12px;cursor:pointer;transition:transform .25s}
+.strip-card:hover{transform:translateY(-3px)}
+.strip-card .em{font-size:30px;margin-bottom:8px}
+.strip-card .t{font-size:12.5px;font-weight:700;line-height:1.3}
+
+/* ---------- modal ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,7,5,0.72);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-l);max-width:720px;width:100%;margin:auto;box-shadow:var(--shadow);position:relative;animation:modalIn .35s var(--ease)}
+@keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;z-index:5}
+.modal-close svg{width:16px;height:16px}
+.legal-modal{max-width:680px;padding:52px 44px}
+.legal-modal h2{font-size:26px;margin-bottom:6px}
+.legal-modal .updated{font-size:12.5px;color:var(--fg-faint);font-family:var(--font-mono);margin-bottom:28px;display:block}
+.legal-modal h3{font-size:15px;margin:26px 0 10px}
+.legal-modal p,.legal-modal li{font-size:14.5px;color:var(--fg-dim);line-height:1.7;margin-bottom:10px}
+.legal-modal li{margin-left:20px;list-style:disc}
+
+.recipe-modal .rm-photo{aspect-ratio:16/8;position:relative;overflow:hidden;border-radius:var(--radius-l) var(--radius-l) 0 0;background:var(--surface-2)}
+.recipe-modal .rm-photo .photo-art{position:absolute;inset:0}
+.recipe-modal .rm-photo .photo-art svg{width:100%;height:100%;display:block}
+.recipe-modal .rm-photo .photo-real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.rm-body{padding:36px 40px 44px}
+.rm-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.rm-title{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:18px}
+.rm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:14px;padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:26px}
+.rm-stat{text-align:left}
+.rm-stat span{display:block;font-size:11px;color:var(--fg-faint);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.rm-stat b{font-family:var(--font-mono);font-size:16px}
+.servings-adjust{display:flex;align-items:center;gap:10px}
+.servings-adjust button{width:26px;height:26px;border-radius:50%;border:1px solid var(--border-strong);display:flex;align-items:center;justify-content:center}
+.servings-adjust button:hover{border-color:var(--accent);color:var(--accent)}
+.rm-grid{display:grid;grid-template-columns:1fr 1.5fr;gap:38px}
+@media (max-width:640px){ .rm-grid{grid-template-columns:1fr} .rm-body{padding:28px 22px 34px} }
+.rm-block h4{font-family:var(--font-mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-faint);margin-bottom:14px}
+.ing-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.ing-list li.have{color:var(--fg)}
+.ing-list li.miss{color:var(--fg-faint)}
+.ing-list li .q{font-family:var(--font-mono);font-size:12.5px;color:var(--fg-dim);white-space:nowrap;padding-left:10px}
+.ing-list li .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:6px}
+.ing-list li.miss .dot{background:var(--fg-faint)}
+.ing-list li .txt{display:flex;gap:10px}
+.steps{counter-reset:step}
+.steps li{counter-increment:step;display:flex;gap:16px;padding-bottom:22px;position:relative}
+.steps li::before{content:counter(step);font-family:var(--font-mono);font-weight:700;font-size:13px;width:28px;height:28px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.steps li span{font-size:14.5px;line-height:1.65;padding-top:4px}
+.rm-note{background:var(--surface-2);border-radius:var(--radius-s);padding:16px 18px;font-size:13.5px;line-height:1.6;color:var(--fg-dim);margin-top:16px}
+.rm-note b{color:var(--fg);font-weight:700}
+.nutri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.nutri-grid div{background:var(--surface-2);border-radius:var(--radius-s);padding:12px;text-align:center}
+.nutri-grid b{display:block;font-family:var(--font-mono);font-size:15px}
+.nutri-grid span{font-size:10.5px;color:var(--fg-faint);text-transform:uppercase}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,120%);background:var(--fg);color:var(--bg);padding:15px 22px;border-radius:100px;font-size:13.5px;font-weight:600;z-index:300;transition:transform .4s var(--ease);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;max-width:90vw}
+.toast.show{transform:translate(-50%,0)}
+.toast svg{width:16px;height:16px;color:var(--accent);flex-shrink:0}
+
+/* ---------- footer ---------- */
+.site-footer{background:var(--bg-1);border-top:1px solid var(--border);padding:70px 0 30px}
+.footer-top{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:50px;margin-bottom:60px}
+@media (max-width:760px){ .footer-top{grid-template-columns:1fr;gap:36px} }
+.footer-brand p{color:var(--fg-dim);font-size:14.5px;margin-top:14px;max-width:280px;line-height:1.6}
+.footer-col h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-faint);margin-bottom:16px;font-family:var(--font-mono)}
+.footer-col a,.footer-col button{display:block;font-size:14.5px;color:var(--fg-dim);margin-bottom:11px;text-align:left;transition:color .2s}
+.footer-col a:hover,.footer-col button:hover{color:var(--accent)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding-top:26px;border-top:1px solid var(--border);font-size:13px;color:var(--fg-faint)}
+.footer-credit{font-family:var(--font-mono)}
+.footer-credit a{color:var(--accent);font-weight:700}
+
+/* ---------- theme toggle ---------- */
+.theme-toggle svg{width:18px;height:18px}
+.theme-toggle .sun{display:none}
+html[data-theme="light"] .theme-toggle .moon{display:none}
+html[data-theme="light"] .theme-toggle .sun{display:block}
+
+@media (max-width:900px){
+  .site-header{padding:16px 20px}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <a href="#accueil" class="brand">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3c-3 3-5 6-5 9a5 5 0 0010 0c0-3-2-6-5-9z"/></svg></span>
+    Ingredia
+  </a>
+  <nav class="main-nav" aria-label="Navigation principale">
+    <a href="#ingredients">Mes ingrédients</a>
+    <a href="#recettes">Recettes</a>
+    <a href="#inspiration">Inspiration</a>
+  </nav>
+  <div class="header-actions">
+    <button class="btn-icon theme-toggle" id="themeToggle" aria-label="Changer de thème">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <a href="#ingredients" class="btn btn-primary header-cta">Commencer</a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="accueil">
+  <div class="hero-bg"></div>
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="container hero-inner">
+    <span class="eyebrow">Moteur de correspondance en temps réel</span>
+    <h1>Vos ingrédients ont <em>déjà</em> une recette en tête.</h1>
+    <p class="lede">Dites à Ingredia ce qu'il y a dans votre cuisine. On vous montre, tout de suite, tout ce que vous pouvez cuisiner — et ce qu'il vous manque pour le reste.</p>
+    <div class="hero-actions">
+      <a href="#ingredients" class="btn btn-primary">
+        Voir ce que je peux cuisiner
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#inspiration" class="btn btn-ghost">Explorer sans ingrédients</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><b id="statRecipes">–</b><span>recettes réelles en base</span></div>
+      <div class="hero-stat"><b id="statIngredients">–</b><span>ingrédients reconnus</span></div>
+      <div class="hero-stat"><b>100%</b><span>fonctionnel, sans backend</span></div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Faites défiler</span><span class="line"></span></div>
+</section>
+
+<!-- ============ INGREDIENTS ============ -->
+<section class="section ingredients-section" id="ingredients">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-kicker">Étape 1</span>
+      <h2>Qu'avez-vous sous la main ?</h2>
+      <p>Tapez un ingrédient ou piochez dans les catégories. Fautes de frappe, pluriels et synonymes sont reconnus automatiquement.</p>
+    </div>
+
+    <div class="picker">
+      <div class="search-row reveal">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="ingSearch" placeholder="ex. tomate, poulet, riz…" autocomplete="off" aria-label="Rechercher un ingrédient">
+          <div class="autocomplete" id="autocomplete"></div>
+        </div>
+        <button class="btn-icon cam-btn" id="camBtn" aria-label="Ajouter une photo d'ingrédients" title="Ajouter par photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+
+      <div class="cat-tabs reveal" id="catTabs"></div>
+      <div class="ingredient-grid reveal" id="ingGrid"></div>
+
+      <div class="selected-panel reveal">
+        <div class="selected-head">
+          <h3>Vos ingrédients <span class="selected-count" id="selCount">(0)</span></h3>
+          <a href="#recettes" class="btn-text">Voir les recettes correspondantes
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="selected-chips" id="selectedChips">
+          <span class="empty-hint">Aucun ingrédient sélectionné pour l'instant — commencez à taper ou cliquez ci-dessus.</span>
+        </div>
+        <div class="smart-suggest" id="smartSuggest" style="display:none">
+          <span class="lbl">💡 Ajoutez ceci pour débloquer plus de recettes :</span>
+          <div id="suggestChips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECIPES ============ -->
+<section class="section" id="recettes">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-kicker">Étape 2</span>
+      <h2>Vos recettes possibles</h2>
+      <p>Classées par pourcentage d'ingrédients que vous possédez déjà. Cliquez sur une carte pour voir la recette complète.</p>
+    </div>
+
+    <div class="results-toolbar reveal">
+      <div class="result-count"><b id="resultCount">0</b> recette(s) trouvée(s)</div>
+      <div class="toolbar-controls">
+        <button class="filter-pill" data-diet="vegetarien">Végétarien</button>
+        <button class="filter-pill" data-diet="vegan">Vegan</button>
+        <button class="filter-pill" data-diet="sansGluten">Sans gluten</button>
+        <button class="filter-pill" data-diet="halal">Halal</button>
+        <div class="select-wrap">
+          <button class="select-btn" id="sortBtn">Trier : correspondance
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="select-menu" id="sortMenu">
+            <button data-sort="match" class="active">Correspondance</button>
+            <button data-sort="temps">Temps total</button>
+            <button data-sort="difficulte">Difficulté</button>
+            <button data-sort="calories">Calories</button>
+            <button data-sort="popularite">Popularité</button>
+          </div>
+        </div>
+        <div class="select-wrap">
+          <button class="select-btn" id="cuisineBtn">Cuisine
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="select-menu" id="cuisineMenu"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="recipe-grid reveal" id="recipeGrid"></div>
+
+    <div style="margin-top:56px" id="historyWrap"></div>
+  </div>
+</section>
+
+<!-- ============ INSPIRATION ============ -->
+<section class="section" id="inspiration" style="background:var(--bg-1);border-top:1px solid var(--border)">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="section-kicker">Sans ingrédients</span>
+      <h2>Besoin d'inspiration ?</h2>
+      <p>Parcourez des idées classées par ambition — du plus simple au plus technique — sans avoir à renseigner quoi que ce soit.</p>
+    </div>
+    <div class="insp-pills reveal" id="inspPills"></div>
+    <div class="recipe-grid reveal" id="inspGrid"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#accueil" class="brand">
+          <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3c-3 3-5 6-5 9a5 5 0 0010 0c0-3-2-6-5-9z"/></svg></span>
+          Ingredia
+        </a>
+        <p>La plateforme de recettes qui part de ce que vous avez, pas l'inverse. Zéro gaspillage, zéro prise de tête.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Naviguer</h4>
+        <a href="#ingredients">Mes ingrédients</a>
+        <a href="#recettes">Recettes</a>
+        <a href="#inspiration">Inspiration</a>
+      </div>
+      <div class="footer-col">
+        <h4>Informations</h4>
+        <button id="openMentions">Mentions légales</button>
+        <button id="openPrivacy">Politique de confidentialité</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year"></span> Ingredia. Tous droits réservés.</span>
+      <span class="footer-credit">by <a href="#accueil">Antonin Limorté</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="recipeModalOverlay">
+  <div class="modal recipe-modal" id="recipeModal" role="dialog" aria-modal="true"></div>
+</div>
+
+<div class="modal-overlay" id="mentionsOverlay">
+  <div class="modal legal-modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Mentions légales</h2>
+    <span class="updated">Modèle à compléter — non contractuel</span>
+    <h3>Éditeur du site</h3>
+    <p>Le site Ingredia est édité par Antonin Limorté.<br>Adresse : [adresse à compléter]<br>E-mail de contact : [e-mail à compléter]<br>SIRET (si activité commerciale) : [à compléter]</p>
+    <h3>Hébergement</h3>
+    <p>Hébergeur : [nom de l'hébergeur à compléter]<br>Adresse de l'hébergeur : [à compléter]</p>
+    <h3>Propriété intellectuelle</h3>
+    <p>L'ensemble des contenus présents sur Ingredia (textes, recettes, identité visuelle) est la propriété de l'éditeur du site, sauf mention contraire.</p>
+    <h3>Responsabilité</h3>
+    <p>Les informations nutritionnelles et temps de préparation sont fournis à titre indicatif. Ingredia ne saurait être tenu responsable d'une allergie ou intolérance alimentaire : vérifiez toujours vos ingrédients.</p>
+    <p style="margin-top:24px;font-size:13px;color:var(--fg-faint)">Ce texte est un point de départ générique et ne constitue pas un conseil juridique. Faites-le valider par un professionnel avant publication.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="privacyOverlay">
+  <div class="modal legal-modal" role="dialog" aria-modal="true">
+    <button class="modal-close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Politique de confidentialité</h2>
+    <span class="updated">Dernière mise à jour : reflète le fonctionnement actuel du site</span>
+    <h3>Ce que nous collectons</h3>
+    <p>Dans sa version actuelle, Ingredia ne collecte, ne stocke sur un serveur, ni ne transmet à un tiers aucune donnée personnelle. Les ingrédients que vous sélectionnez, vos favoris et votre historique restent uniquement dans la mémoire de votre navigateur, pendant votre session, et disparaissent lorsque vous fermez ou rechargez la page.</p>
+    <h3>Cookies</h3>
+    <p>Aucun cookie de suivi n'est déposé par cette version du site.</p>
+    <h3>Évolutions futures</h3>
+    <ul>
+      <li>Si un compte utilisateur, une sauvegarde des favoris ou des outils de mesure d'audience sont ajoutés, cette politique sera mise à jour en conséquence.</li>
+      <li>Conformément au RGPD, tout traitement futur de données personnelles s'accompagnera d'une base légale claire et d'un droit d'accès, de rectification et de suppression.</li>
+    </ul>
+    <p style="margin-top:24px;font-size:13px;color:var(--fg-faint)">Modèle générique, à adapter avec votre conseil juridique avant mise en production.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span id="toastMsg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+'use strict';
+/* ================================================================
+   INGREDIA — moteur applicatif
+   Toutes les données sont réelles (recettes classiques, quantités
+   et étapes correctes). Aucune donnée n'est fictive.
+   ================================================================ */
+
+/* ---------------- Ingrédients (base) ---------------- */
+const ING = [
+// Fruits
+{id:'pomme',name:'Pomme',cat:'fruits',em:'🍎',syn:['pommes']},
+{id:'banane',name:'Banane',cat:'fruits',em:'🍌',syn:['bananes']},
+{id:'orange',name:'Orange',cat:'fruits',em:'🍊',syn:['oranges']},
+{id:'citron',name:'Citron',cat:'fruits',em:'🍋',syn:['citrons']},
+{id:'citron-vert',name:'Citron vert',cat:'fruits',em:'🍈',syn:['citrons verts','lime']},
+{id:'fraise',name:'Fraise',cat:'fruits',em:'🍓',syn:['fraises']},
+{id:'framboise',name:'Framboise',cat:'fruits',em:'🍇',syn:['framboises']},
+{id:'poire',name:'Poire',cat:'fruits',em:'🍐',syn:['poires']},
+{id:'peche',name:'Pêche',cat:'fruits',em:'🍑',syn:['peches','pêches']},
+{id:'abricot',name:'Abricot',cat:'fruits',em:'🍑',syn:['abricots','abricots secs']},
+{id:'ananas',name:'Ananas',cat:'fruits',em:'🍍',syn:[]},
+{id:'mangue',name:'Mangue',cat:'fruits',em:'🥭',syn:['mangues']},
+{id:'kiwi',name:'Kiwi',cat:'fruits',em:'🥝',syn:['kiwis']},
+{id:'raisin',name:'Raisin',cat:'fruits',em:'🍇',syn:['raisins']},
+{id:'melon',name:'Melon',cat:'fruits',em:'🍈',syn:[]},
+{id:'datte',name:'Datte',cat:'fruits',em:'🌰',syn:['dattes']},
+// Légumes
+{id:'tomate',name:'Tomate',cat:'legumes',em:'🍅',syn:['tomates','tomate cerise','tomates cerises']},
+{id:'oignon',name:'Oignon',cat:'legumes',em:'🧅',syn:['oignons','oignon jaune']},
+{id:'ail',name:'Ail',cat:'legumes',em:'🧄',syn:['gousse d ail','gousses d ail']},
+{id:'echalote',name:'Échalote',cat:'legumes',em:'🧅',syn:['echalote','echalotes','échalotes']},
+{id:'poireau',name:'Poireau',cat:'legumes',em:'🌱',syn:['poireaux']},
+{id:'carotte',name:'Carotte',cat:'legumes',em:'🥕',syn:['carottes']},
+{id:'pomme-de-terre',name:'Pomme de terre',cat:'legumes',em:'🥔',syn:['pommes de terre','patate','patates']},
+{id:'courgette',name:'Courgette',cat:'legumes',em:'🥒',syn:['courgettes']},
+{id:'aubergine',name:'Aubergine',cat:'legumes',em:'🍆',syn:['aubergines']},
+{id:'poivron',name:'Poivron',cat:'legumes',em:'🫑',syn:['poivrons','poivron rouge','poivron vert']},
+{id:'champignon',name:'Champignon',cat:'legumes',em:'🍄',syn:['champignons','champignon de paris']},
+{id:'brocoli',name:'Brocoli',cat:'legumes',em:'🥦',syn:['brocolis']},
+{id:'chou-fleur',name:'Chou-fleur',cat:'legumes',em:'🥦',syn:['chou fleur']},
+{id:'epinard',name:'Épinard',cat:'legumes',em:'🥬',syn:['epinards','épinards'] },
+{id:'salade',name:'Salade verte',cat:'legumes',em:'🥬',syn:['laitue','salade']},
+{id:'concombre',name:'Concombre',cat:'legumes',em:'🥒',syn:['concombres']},
+{id:'celeri',name:'Céleri',cat:'legumes',em:'🥬',syn:['celeri']},
+{id:'haricot-vert',name:'Haricot vert',cat:'legumes',em:'🫛',syn:['haricots verts']},
+{id:'petit-pois',name:'Petits pois',cat:'legumes',em:'🫛',syn:['petit pois']},
+{id:'mais',name:'Maïs',cat:'legumes',em:'🌽',syn:['mais']},
+{id:'avocat',name:'Avocat',cat:'legumes',em:'🥑',syn:['avocats']},
+{id:'patate-douce',name:'Patate douce',cat:'legumes',em:'🍠',syn:['patates douces']},
+{id:'gingembre',name:'Gingembre',cat:'legumes',em:'🫚',syn:[]},
+{id:'persil',name:'Persil',cat:'legumes',em:'🌿',syn:[]},
+{id:'basilic',name:'Basilic',cat:'legumes',em:'🌿',syn:[]},
+{id:'coriandre',name:'Coriandre',cat:'legumes',em:'🌿',syn:[]},
+{id:'ciboulette',name:'Ciboulette',cat:'legumes',em:'🌿',syn:[]},
+{id:'thym',name:'Thym',cat:'legumes',em:'🌿',syn:[]},
+{id:'menthe',name:'Menthe',cat:'legumes',em:'🌿',syn:[]},
+{id:'piment-frais',name:'Piment frais',cat:'legumes',em:'🌶️',syn:['piment','piments']},
+// Féculents / céréales
+{id:'riz',name:'Riz',cat:'feculents',em:'🍚',syn:['riz basmati','riz rond']},
+{id:'pates',name:'Pâtes',cat:'feculents',em:'🍝',syn:['pate','pate seche','pâtes'] },
+{id:'farine',name:'Farine',cat:'feculents',em:'🌾',syn:[]},
+{id:'pain',name:'Pain',cat:'feculents',em:'🍞',syn:['pain de mie']},
+{id:'semoule',name:'Semoule',cat:'feculents',em:'🌾',syn:['couscous']},
+{id:'quinoa',name:'Quinoa',cat:'feculents',em:'🌾',syn:[]},
+{id:'lentilles-corail',name:'Lentilles corail',cat:'feculents',em:'🫘',syn:['lentille corail']},
+{id:'pois-chiches',name:'Pois chiches',cat:'feculents',em:'🫘',syn:['pois chiche']},
+{id:'haricots-rouges',name:'Haricots rouges',cat:'feculents',em:'🫘',syn:['haricot rouge','haricots rouge']},
+{id:'flocons-avoine',name:"Flocons d'avoine",cat:'feculents',em:'🌾',syn:['avoine','flocon avoine']},
+{id:'pain-burger',name:'Pain burger',cat:'feculents',em:'🍔',syn:['buns','pains burger']},
+{id:'tortillas',name:'Tortillas',cat:'feculents',em:'🌯',syn:['tortilla','galette de ble']},
+{id:'nouilles-udon',name:'Nouilles udon',cat:'feculents',em:'🍜',syn:['udon']},
+// Produits laitiers / œufs
+{id:'lait',name:'Lait',cat:'laitiers',em:'🥛',syn:[]},
+{id:'beurre',name:'Beurre',cat:'laitiers',em:'🧈',syn:[]},
+{id:'creme-fraiche',name:'Crème fraîche',cat:'laitiers',em:'🥛',syn:['creme fraiche','creme']},
+{id:'yaourt-nature',name:'Yaourt nature',cat:'laitiers',em:'🥣',syn:['yaourt','yaourts']},
+{id:'fromage-rape',name:'Fromage râpé',cat:'laitiers',em:'🧀',syn:['fromage rape','emmental rape']},
+{id:'parmesan',name:'Parmesan',cat:'laitiers',em:'🧀',syn:[]},
+{id:'mozzarella',name:'Mozzarella',cat:'laitiers',em:'🧀',syn:[]},
+{id:'feta',name:'Feta',cat:'laitiers',em:'🧀',syn:[]},
+{id:'chevre',name:'Chèvre (fromage)',cat:'laitiers',em:'🧀',syn:['fromage de chevre']},
+{id:'oeuf',name:'Œufs',cat:'laitiers',em:'🥚',syn:['oeuf','oeufs','œuf']},
+{id:'creme-liquide',name:'Crème liquide',cat:'laitiers',em:'🥛',syn:['creme liquide']},
+{id:'mascarpone',name:'Mascarpone',cat:'laitiers',em:'🧀',syn:[]},
+{id:'lait-coco',name:'Lait de coco',cat:'laitiers',em:'🥥',syn:[]},
+// Viandes / poissons
+{id:'poulet',name:'Poulet',cat:'proteines',em:'🍗',syn:['blanc de poulet','filet de poulet','escalope de poulet']},
+{id:'boeuf-hache',name:'Bœuf haché',cat:'proteines',em:'🥩',syn:['viande hachee','boeuf hache','steak hache']},
+{id:'steak-boeuf',name:'Steak de bœuf',cat:'proteines',em:'🥩',syn:['boeuf','steak']},
+{id:'porc',name:'Porc',cat:'proteines',em:'🥩',syn:['echine de porc','filet mignon de porc']},
+{id:'lardons',name:'Lardons',cat:'proteines',em:'🥓',syn:['lardon']},
+{id:'jambon',name:'Jambon',cat:'proteines',em:'🍖',syn:['jambon blanc']},
+{id:'saucisse',name:'Saucisse',cat:'proteines',em:'🌭',syn:['saucisses','chair a saucisse']},
+{id:'agneau',name:'Agneau',cat:'proteines',em:'🍖',syn:['epaule d agneau']},
+{id:'dinde',name:'Dinde',cat:'proteines',em:'🦃',syn:['escalope de dinde']},
+{id:'saumon',name:'Saumon',cat:'proteines',em:'🐟',syn:['pave de saumon','filet de saumon']},
+{id:'thon',name:'Thon',cat:'proteines',em:'🐟',syn:['thon en boite','thon au naturel']},
+{id:'crevettes',name:'Crevettes',cat:'proteines',em:'🦐',syn:['crevette']},
+{id:'cabillaud',name:'Cabillaud',cat:'proteines',em:'🐟',syn:['dos de cabillaud','poisson blanc']},
+{id:'veau',name:'Veau',cat:'proteines',em:'🍖',syn:['epaule de veau','sauté de veau']},
+// Épices / condiments / divers
+{id:'sel',name:'Sel',cat:'epices',em:'🧂',syn:[]},
+{id:'poivre',name:'Poivre',cat:'epices',em:'🧂',syn:[]},
+{id:'huile-olive',name:"Huile d'olive",cat:'epices',em:'🫒',syn:['huile olive']},
+{id:'huile-vegetale',name:'Huile végétale',cat:'epices',em:'🫒',syn:['huile de tournesol','huile']},
+{id:'vinaigre',name:'Vinaigre',cat:'epices',em:'🍾',syn:['vinaigre de vin','vinaigre de cidre']},
+{id:'vinaigre-balsamique',name:'Vinaigre balsamique',cat:'epices',em:'🍾',syn:['balsamique']},
+{id:'moutarde',name:'Moutarde',cat:'epices',em:'🍯',syn:[]},
+{id:'sauce-soja',name:'Sauce soja',cat:'epices',em:'🍶',syn:['sauce soja sucree']},
+{id:'miel',name:'Miel',cat:'epices',em:'🍯',syn:[]},
+{id:'sucre',name:'Sucre',cat:'epices',em:'🍬',syn:['sucre en poudre','sucre blanc']},
+{id:'sucre-vanille',name:'Sucre vanillé',cat:'epices',em:'🍬',syn:['sucre vanille']},
+{id:'cannelle',name:'Cannelle',cat:'epices',em:'🌰',syn:[]},
+{id:'paprika',name:'Paprika',cat:'epices',em:'🌶️',syn:[]},
+{id:'cumin',name:'Cumin',cat:'epices',em:'🌰',syn:[]},
+{id:'curry-poudre',name:'Curry en poudre',cat:'epices',em:'🍛',syn:['curry']},
+{id:'curcuma',name:'Curcuma',cat:'epices',em:'🌾',syn:[]},
+{id:'piment-poudre',name:'Piment en poudre',cat:'epices',em:'🌶️',syn:['piment doux','piment despelette']},
+{id:'muscade',name:'Muscade',cat:'epices',em:'🌰',syn:['noix de muscade']},
+{id:'bouillon-cube',name:'Bouillon cube',cat:'epices',em:'🧊',syn:['bouillon','cube de bouillon']},
+{id:'levure-chimique',name:'Levure chimique',cat:'epices',em:'🧁',syn:['levure']},
+{id:'levure-boulangere',name:'Levure boulangère',cat:'epices',em:'🍞',syn:['levure de boulanger','levure fraiche']},
+{id:'chocolat-patissier',name:'Chocolat pâtissier',cat:'epices',em:'🍫',syn:['chocolat noir','chocolat']},
+{id:'vanille',name:'Extrait de vanille',cat:'epices',em:'🌿',syn:['vanille','gousse de vanille']},
+{id:'amandes',name:'Amandes',cat:'epices',em:'🌰',syn:['amande','poudre d amandes']},
+{id:'noix',name:'Noix',cat:'epices',em:'🌰',syn:[]},
+{id:'pignons-pin',name:'Pignons de pin',cat:'epices',em:'🌰',syn:['pignon de pin']},
+{id:'olives',name:'Olives',cat:'epices',em:'🫒',syn:['olive','olives noires']},
+{id:'tomates-concassees',name:'Tomates concassées (boîte)',cat:'epices',em:'🥫',syn:['tomates pelees','coulis de tomate','tomate en boite']},
+{id:'concentre-tomate',name:'Concentré de tomate',cat:'epices',em:'🥫',syn:['concentre de tomate']},
+{id:'pate-curry',name:'Pâte de curry',cat:'epices',em:'🍛',syn:['pate de curry rouge','pate de curry vert']},
+{id:'graines-sesame',name:'Graines de sésame',cat:'epices',em:'🌰',syn:['sesame']},
+{id:'algue-nori',name:'Algue nori',cat:'epices',em:'🌊',syn:['nori','feuille de nori']},
+{id:'vin-blanc',name:'Vin blanc',cat:'epices',em:'🍷',syn:[]},
+{id:'cacao-poudre',name:'Cacao en poudre',cat:'epices',em:'🍫',syn:['cacao']},
+{id:'biscuits-speculoos',name:'Biscuits (spéculoos/boudoirs)',cat:'epices',em:'🍪',syn:['speculoos','boudoirs']},
+];
+const ING_BY_ID = Object.fromEntries(ING.map(i=>[i.id,i]));
+
+const SUBSTITUTIONS = {
+  'creme-fraiche':['yaourt-nature','creme-liquide'],
+  'creme-liquide':['creme-fraiche','lait-coco'],
+  'beurre':['huile-olive','huile-vegetale'],
+  'lait':['lait-coco'],
+  'lardons':['jambon'],
+  'parmesan':['fromage-rape'],
+  'vinaigre-balsamique':['vinaigre'],
+  'sucre':['miel'],
+  'oignon':['echalote'],
+  'echalote':['oignon'],
+  'citron':['citron-vert'],
+  'citron-vert':['citron'],
+  'boeuf-hache':['dinde'],
+  'creme-fraiche ':[],
+  'mozzarella':['fromage-rape'],
+  'huile-olive':['huile-vegetale'],
+  'coriandre':['persil'],
+  'thon':['saumon'],
+  'poulet':['dinde'],
+  'dinde':['poulet'],
+};
+
+const CAT_LABELS = {fruits:'Fruits',legumes:'Légumes',feculents:'Féculents',laitiers:'Laitiers & œufs',proteines:'Viandes & poissons',epices:'Épices & condiments'};
+
+/* ---------------- Recettes (base réelle) ---------------- */
+// qty:0 signifie "au goût / pour assaisonner" (unite déjà descriptive)
+const R = [
+{id:'omelette-fines-herbes',titre:'Omelette aux fines herbes',cuisine:'francaise',cats:['rapide','vegetarien-friendly','petit-dej'],diff:'facile',prep:5,cuisson:8,cout:1,portions:2,cal:260,nutri:{p:16,g:2,l:20},
+ ing:[{id:'oeuf',qty:4,u:''},{id:'beurre',qty:15,u:'g'},{id:'ciboulette',qty:1,u:'cas'},{id:'persil',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Cassez les œufs dans un bol, salez, poivrez et battez à la fourchette.","Ciselez finement la ciboulette et le persil, ajoutez-les aux œufs.","Faites fondre le beurre dans une poêle à feu moyen.","Versez les œufs, laissez prendre 30 secondes sans remuer.","Avec une spatule, ramenez les bords vers le centre pendant 2-3 minutes.","Pliez l'omelette en deux dès qu'elle est encore légèrement baveuse au centre."],
+ conseil:"Sortez les œufs du frigo 15 minutes avant pour une cuisson plus régulière.",variante:"Ajoutez du fromage râpé ou des lardons revenus avant de verser les œufs.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🍳',pop:78},
+
+{id:'ratatouille',titre:'Ratatouille provençale',cuisine:'francaise',cats:['vegetarien-friendly','healthy','plat-mijote'],diff:'facile',prep:20,cuisson:40,cout:1,portions:4,cal:180,nutri:{p:4,g:18,l:10},
+ ing:[{id:'aubergine',qty:1,u:''},{id:'courgette',qty:2,u:''},{id:'poivron',qty:1,u:''},{id:'tomate',qty:3,u:''},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'huile-olive',qty:3,u:'cas'},{id:'thym',qty:1,u:'branche'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Lavez et coupez tous les légumes en dés réguliers.","Faites chauffer l'huile d'olive dans une grande cocotte.","Faites revenir l'oignon et l'ail émincés 3 minutes.","Ajoutez l'aubergine et la courgette, faites dorer 5 minutes.","Ajoutez le poivron, les tomates, le sel, le poivre et le thym.","Laissez mijoter à couvert 35-40 minutes en remuant de temps en temps.","Rectifiez l'assaisonnement avant de servir."],
+ conseil:"Préparez-la la veille : réchauffée, elle est encore meilleure.",variante:"Ajoutez des olives noires ou un filet de vinaigre balsamique en fin de cuisson.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🍆',pop:88},
+
+{id:'quiche-lorraine',titre:'Quiche lorraine',cuisine:'francaise',cats:['gourmand','classique'],diff:'moyen',prep:20,cuisson:35,cout:2,portions:6,cal:420,nutri:{p:14,g:26,l:29},
+ ing:[{id:'farine',qty:200,u:'g'},{id:'beurre',qty:100,u:'g'},{id:'oeuf',qty:4,u:''},{id:'creme-liquide',qty:200,u:'ml'},{id:'lait',qty:100,u:'ml'},{id:'lardons',qty:200,u:'g'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'},{id:'muscade',qty:1,u:'pincée'}],
+ etapes:["Préparez la pâte brisée : sablez farine et beurre froid, ajoutez un peu d'eau, formez une boule.","Étalez la pâte et foncez un moule à tarte, piquez le fond à la fourchette.","Faites revenir les lardons à sec quelques minutes.","Fouettez les œufs avec la crème, le lait, sel, poivre et muscade.","Répartissez les lardons sur le fond de pâte, versez l'appareil.","Enfournez 35 minutes à 190°C jusqu'à ce que la quiche soit dorée et prise."],
+ conseil:"Laissez reposer 5 minutes hors du four avant de découper pour une coupe nette.",variante:"Ajoutez du fromage râpé ou des oignons revenus pour une version plus gourmande.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🥧',pop:81},
+
+{id:'gratin-dauphinois',titre:'Gratin dauphinois',cuisine:'francaise',cats:['gourmand','plat-mijote'],diff:'moyen',prep:20,cuisson:60,cout:1,portions:6,cal:320,nutri:{p:6,g:28,l:20},
+ ing:[{id:'pomme-de-terre',qty:1.2,u:'kg'},{id:'creme-liquide',qty:400,u:'ml'},{id:'lait',qty:200,u:'ml'},{id:'ail',qty:1,u:'gousse'},{id:'beurre',qty:20,u:'g'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'},{id:'muscade',qty:1,u:'pincée'}],
+ etapes:["Épluchez et coupez les pommes de terre en fines rondelles.","Frottez un plat à gratin avec la gousse d'ail, beurrez-le.","Disposez les pommes de terre en couches dans le plat.","Salez, poivrez, ajoutez la muscade.","Mélangez la crème et le lait, versez sur les pommes de terre jusqu'à affleurement.","Enfournez 1h à 160°C jusqu'à ce que le dessus soit doré et les pommes de terre fondantes."],
+ conseil:"Utilisez des pommes de terre à chair ferme type charlotte pour qu'elles tiennent à la cuisson.",variante:"Ajoutez une couche de fromage râpé pour un gratin plus gourmand.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🥔',pop:75},
+
+{id:'soupe-oignon',titre:"Soupe à l'oignon gratinée",cuisine:'francaise',cats:['plat-mijote','classique'],diff:'moyen',prep:15,cuisson:45,cout:1,portions:4,cal:290,nutri:{p:11,g:24,l:15},
+ ing:[{id:'oignon',qty:6,u:''},{id:'beurre',qty:40,u:'g'},{id:'farine',qty:1,u:'cas'},{id:'bouillon-cube',qty:2,u:''},{id:'pain',qty:4,u:'tranche'},{id:'fromage-rape',qty:100,u:'g'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Émincez finement tous les oignons.","Faites-les fondre dans le beurre à feu doux 25 minutes en remuant régulièrement, jusqu'à coloration dorée.","Saupoudrez de farine, mélangez 1 minute.","Ajoutez 1,2 litre d'eau et les cubes de bouillon, salez, poivrez.","Laissez mijoter 20 minutes à couvert.","Répartissez dans des bols, posez une tranche de pain, couvrez de fromage râpé et passez sous le grill 5 minutes."],
+ conseil:"Ne précipitez pas la cuisson des oignons : c'est elle qui donne toute la saveur à la soupe.",variante:"Ajoutez un trait de vin blanc en déglaçant après la farine.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🧅',pop:70},
+
+{id:'salade-nicoise',titre:'Salade niçoise',cuisine:'francaise',cats:['rapide','healthy'],diff:'facile',prep:20,cuisson:10,cout:2,portions:4,cal:310,nutri:{p:20,g:12,l:20},
+ ing:[{id:'salade',qty:1,u:''},{id:'tomate',qty:3,u:''},{id:'oeuf',qty:4,u:''},{id:'thon',qty:2,u:'boîte'},{id:'olives',qty:60,u:'g'},{id:'poivron',qty:1,u:''},{id:'oignon',qty:0.5,u:''},{id:'huile-olive',qty:3,u:'cas'},{id:'vinaigre',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites cuire les œufs 9 minutes dans l'eau bouillante, refroidissez et écalez.","Lavez la salade et disposez-la dans un saladier.","Coupez les tomates en quartiers, le poivron en lanières, émincez l'oignon.","Égouttez le thon et émiettez-le sur la salade.","Ajoutez les légumes, les olives et les œufs coupés en deux.","Mélangez l'huile, le vinaigre, le sel, arrosez la salade juste avant de servir."],
+ conseil:"Ne mélangez la vinaigrette qu'au dernier moment pour garder la salade croquante.",variante:"Ajoutez des anchois ou des haricots verts blanchis pour une version plus traditionnelle.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:true},em:'🥗',pop:73},
+
+{id:'croque-monsieur',titre:'Croque-monsieur',cuisine:'francaise',cats:['rapide','classique'],diff:'facile',prep:10,cuisson:10,cout:1,portions:2,cal:450,nutri:{p:24,g:30,l:26},
+ ing:[{id:'pain',qty:4,u:'tranche'},{id:'jambon',qty:2,u:'tranche'},{id:'fromage-rape',qty:100,u:'g'},{id:'beurre',qty:20,u:'g'},{id:'moutarde',qty:1,u:'cac'}],
+ etapes:["Beurrez légèrement les tranches de pain d'un côté.","Tartinez l'autre côté de deux tranches avec la moutarde.","Ajoutez le jambon et une bonne partie du fromage râpé.","Refermez avec les autres tranches, côté beurré vers l'extérieur.","Faites dorer à la poêle 3-4 minutes de chaque côté, ou saupoudrez de fromage et passez 8 minutes au four à 200°C."],
+ conseil:"Pressez légèrement le sandwich à la spatule pendant la cuisson pour une croûte bien dorée.",variante:"Ajoutez un œuf au plat dessus pour un croque-madame.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🥪',pop:80},
+
+{id:'blanquette-veau',titre:'Blanquette de veau',cuisine:'francaise',cats:['gourmand','plat-mijote'],diff:'difficile',prep:25,cuisson:90,cout:3,portions:5,cal:410,nutri:{p:32,g:14,l:24},
+ ing:[{id:'veau',qty:1,u:'kg'},{id:'carotte',qty:3,u:''},{id:'oignon',qty:2,u:''},{id:'champignon',qty:250,u:'g'},{id:'beurre',qty:40,u:'g'},{id:'farine',qty:40,u:'g'},{id:'creme-fraiche',qty:150,u:'ml'},{id:'bouillon-cube',qty:1,u:''},{id:'thym',qty:1,u:'branche'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Coupez le veau en cubes, mettez-le dans une cocotte avec de l'eau froide et le bouillon cube.","Portez à ébullition, écumez, ajoutez carottes, oignon piqué et thym.","Laissez mijoter à couvert 1h15 à feu doux.","Faites revenir les champignons émincés dans le beurre, réservez.","Dans une casserole, faites un roux avec beurre et farine, mouillez avec le bouillon de cuisson filtré.","Ajoutez la viande, les carottes, les champignons et la crème fraîche, chauffez sans bouillir 10 minutes."],
+ conseil:"Ne faites jamais bouillir la sauce après avoir ajouté la crème, elle pourrait trancher.",variante:"Remplacez le veau par du poulet pour une version plus rapide et économique.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🍲',pop:65},
+
+{id:'poulet-basquaise',titre:'Poulet basquaise',cuisine:'francaise',cats:['plat-mijote','gourmand'],diff:'moyen',prep:20,cuisson:45,cout:2,portions:4,cal:340,nutri:{p:34,g:14,l:15},
+ ing:[{id:'poulet',qty:1,u:'kg'},{id:'poivron',qty:3,u:''},{id:'tomate',qty:4,u:''},{id:'oignon',qty:2,u:''},{id:'ail',qty:2,u:'gousse'},{id:'huile-olive',qty:2,u:'cas'},{id:'paprika',qty:1,u:'cac'},{id:'vin-blanc',qty:100,u:'ml'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Faites dorer les morceaux de poulet dans l'huile d'olive, réservez.","Faites revenir oignon et ail émincés, ajoutez les poivrons en lanières.","Ajoutez les tomates concassées, le paprika, salez, poivrez.","Remettez le poulet, déglacez avec le vin blanc.","Couvrez et laissez mijoter 40 minutes à feu doux en remuant de temps en temps."],
+ conseil:"Utilisez un mélange de poivrons rouges et verts pour plus de couleur et de douceur.",variante:"Ajoutez une pointe de piment d'Espelette pour relever le plat.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:true},em:'🌶️',pop:77},
+
+{id:'tarte-pommes',titre:'Tarte aux pommes',cuisine:'francaise',cats:['dessert','classique'],diff:'moyen',prep:25,cuisson:35,cout:1,portions:8,cal:260,nutri:{p:3,g:38,l:11},
+ ing:[{id:'farine',qty:200,u:'g'},{id:'beurre',qty:100,u:'g'},{id:'sucre',qty:60,u:'g'},{id:'oeuf',qty:1,u:''},{id:'pomme',qty:5,u:''},{id:'sucre-vanille',qty:1,u:'sachet'},{id:'cannelle',qty:1,u:'pincée'}],
+ etapes:["Préparez une pâte sablée : sablez farine, beurre et sucre, ajoutez l'œuf, formez une boule et réservez 30 min au frais.","Épluchez et coupez les pommes en fines lamelles.","Étalez la pâte et foncez un moule à tarte.","Disposez les pommes en rosace sur la pâte.","Saupoudrez de sucre vanillé et de cannelle.","Enfournez 35 minutes à 180°C jusqu'à ce que la pâte soit dorée."],
+ conseil:"Choisissez des pommes fermes type Reinette ou Golden pour qu'elles gardent leur tenue à la cuisson.",variante:"Ajoutez une fine couche de compote de pommes sous les lamelles pour plus de moelleux.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🥧',pop:82},
+
+{id:'crepes',titre:'Crêpes maison',cuisine:'francaise',cats:['dessert','rapide','petit-dej'],diff:'facile',prep:10,cuisson:20,cout:1,portions:4,cal:180,nutri:{p:6,g:26,l:5},
+ ing:[{id:'farine',qty:250,u:'g'},{id:'oeuf',qty:3,u:''},{id:'lait',qty:500,u:'ml'},{id:'beurre',qty:30,u:'g'},{id:'sucre',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Versez la farine, le sucre et le sel dans un saladier, creusez un puits.","Ajoutez les œufs et fouettez en incorporant peu à peu le lait.","Ajoutez le beurre fondu, mélangez jusqu'à obtenir une pâte lisse.","Laissez reposer la pâte 30 minutes si possible.","Faites cuire les crêpes 1-2 minutes de chaque côté dans une poêle chaude légèrement beurrée."],
+ conseil:"Une pâte reposée donne des crêpes plus souples et moins élastiques.",variante:"Remplacez 50 g de farine par de la farine de sarrasin pour des crêpes plus rustiques.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🥞',pop:85},
+
+{id:'soupe-legumes',titre:'Soupe de légumes maison',cuisine:'francaise',cats:['rapide','healthy'],diff:'facile',prep:15,cuisson:25,cout:1,portions:4,cal:120,nutri:{p:3,g:16,l:4},
+ ing:[{id:'carotte',qty:3,u:''},{id:'poireau',qty:2,u:''},{id:'pomme-de-terre',qty:2,u:''},{id:'oignon',qty:1,u:''},{id:'bouillon-cube',qty:1,u:''},{id:'huile-olive',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Épluchez et coupez tous les légumes en morceaux.","Faites revenir l'oignon dans l'huile d'olive 2 minutes.","Ajoutez les autres légumes, couvrez d'eau, ajoutez le bouillon cube.","Laissez cuire 25 minutes à couvert jusqu'à ce que les légumes soient tendres.","Mixez jusqu'à obtenir une texture lisse, rectifiez l'assaisonnement."],
+ conseil:"Ajoutez une pomme de terre supplémentaire pour une soupe plus onctueuse sans crème.",variante:"Ajoutez une pointe de crème fraîche ou de lait de coco au moment de servir.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🥕',pop:69},
+
+{id:'carbonara',titre:'Pâtes carbonara',cuisine:'italienne',cats:['rapide','classique'],diff:'facile',prep:10,cuisson:15,cout:1,portions:4,cal:560,nutri:{p:24,g:60,l:24},
+ ing:[{id:'pates',qty:400,u:'g'},{id:'lardons',qty:200,u:'g'},{id:'oeuf',qty:3,u:''},{id:'parmesan',qty:80,u:'g'},{id:'poivre',qty:1,u:'pincée'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites cuire les pâtes dans l'eau bouillante salée selon les indications du paquet.","Pendant ce temps, faites dorer les lardons à sec dans une poêle.","Fouettez les œufs avec le parmesan et beaucoup de poivre.","Égouttez les pâtes en gardant un peu d'eau de cuisson.","Hors du feu, mélangez pâtes chaudes, lardons et appareil œufs-parmesan rapidement pour une sauce crémeuse.","Ajoutez un peu d'eau de cuisson si besoin pour assouplir la sauce."],
+ conseil:"Ne remettez jamais sur le feu après avoir ajouté les œufs, ils cuiraient en omelette.",variante:"Utilisez du guanciale à la place des lardons pour une version plus authentique.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🍝',pop:92},
+
+{id:'bolognaise',titre:'Pâtes bolognaise',cuisine:'italienne',cats:['classique','plat-mijote'],diff:'facile',prep:15,cuisson:45,cout:2,portions:4,cal:520,nutri:{p:26,g:58,l:18},
+ ing:[{id:'pates',qty:400,u:'g'},{id:'boeuf-hache',qty:400,u:'g'},{id:'tomates-concassees',qty:2,u:'boîte'},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'carotte',qty:1,u:''},{id:'concentre-tomate',qty:1,u:'cas'},{id:'huile-olive',qty:2,u:'cas'},{id:'thym',qty:1,u:'branche'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Faites revenir oignon, ail et carotte finement coupés dans l'huile d'olive.","Ajoutez la viande hachée, faites-la bien colorer en l'émiettant.","Ajoutez le concentré de tomate, mélangez 1 minute.","Versez les tomates concassées, ajoutez thym, sel et poivre.","Laissez mijoter à couvert 40 minutes en remuant de temps en temps.","Faites cuire les pâtes et servez la sauce généreusement dessus."],
+ conseil:"Plus la sauce mijote longtemps à feu doux, plus elle est savoureuse.",variante:"Ajoutez un verre de vin rouge après avoir fait revenir la viande.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🍝',pop:90},
+
+{id:'risotto-champignons',titre:'Risotto aux champignons',cuisine:'italienne',cats:['gourmand','vegetarien-friendly'],diff:'moyen',prep:10,cuisson:30,cout:2,portions:4,cal:430,nutri:{p:11,g:62,l:14},
+ ing:[{id:'riz',qty:320,u:'g'},{id:'champignon',qty:300,u:'g'},{id:'oignon',qty:1,u:''},{id:'ail',qty:1,u:'gousse'},{id:'parmesan',qty:60,u:'g'},{id:'beurre',qty:30,u:'g'},{id:'vin-blanc',qty:100,u:'ml'},{id:'bouillon-cube',qty:1,u:''},{id:'huile-olive',qty:1,u:'cas'}],
+ etapes:["Préparez un litre de bouillon chaud avec le cube de bouillon, gardez-le frémissant.","Faites revenir les champignons émincés dans un peu de beurre, réservez.","Faites suer l'oignon et l'ail dans l'huile d'olive, ajoutez le riz et nacrez-le 2 minutes.","Déglacez au vin blanc, laissez absorber.","Ajoutez le bouillon chaud louche par louche, en remuant, jusqu'à absorption complète à chaque fois (environ 18 minutes).","Hors du feu, incorporez le beurre restant, le parmesan et les champignons. Mélangez vigoureusement pour la crémosité."],
+ conseil:"Ne cessez jamais de remuer : c'est ce geste qui libère l'amidon du riz et crée l'onctuosité.",variante:"Remplacez les champignons par des asperges ou du potiron selon la saison.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🍄',pop:79},
+
+{id:'minestrone',titre:'Minestrone',cuisine:'italienne',cats:['healthy','plat-mijote','vegetarien-friendly'],diff:'facile',prep:20,cuisson:35,cout:1,portions:5,cal:190,nutri:{p:8,g:28,l:5},
+ ing:[{id:'carotte',qty:2,u:''},{id:'celeri',qty:2,u:'branche'},{id:'courgette',qty:1,u:''},{id:'pomme-de-terre',qty:1,u:''},{id:'tomates-concassees',qty:1,u:'boîte'},{id:'haricots-rouges',qty:1,u:'boîte'},{id:'pates',qty:100,u:'g'},{id:'oignon',qty:1,u:''},{id:'ail',qty:1,u:'gousse'},{id:'huile-olive',qty:2,u:'cas'},{id:'parmesan',qty:30,u:'g'}],
+ etapes:["Coupez tous les légumes en petits dés.","Faites revenir oignon et ail dans l'huile d'olive.","Ajoutez carotte, céleri, courgette et pomme de terre, faites revenir 5 minutes.","Ajoutez les tomates concassées et 1,2 litre d'eau, salez.","Laissez mijoter 20 minutes, ajoutez les haricots rouges égouttés et les pâtes.","Poursuivez la cuisson 10 minutes jusqu'à ce que les pâtes soient cuites, servez avec du parmesan râpé."],
+ conseil:"Un vrai minestrone est encore meilleur réchauffé le lendemain.",variante:"Ajoutez un morceau de couenne de lard pour une version plus traditionnelle et gourmande.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍅',pop:71},
+
+{id:'bruschetta',titre:'Bruschetta tomate-basilic',cuisine:'italienne',cats:['rapide','healthy','entree'],diff:'facile',prep:10,cuisson:5,cout:1,portions:4,cal:150,nutri:{p:4,g:20,l:6},
+ ing:[{id:'pain',qty:8,u:'tranche'},{id:'tomate',qty:4,u:''},{id:'basilic',qty:8,u:'feuille'},{id:'ail',qty:1,u:'gousse'},{id:'huile-olive',qty:3,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites griller les tranches de pain au four ou au grille-pain.","Frottez chaque tranche avec la gousse d'ail coupée en deux.","Coupez les tomates en petits dés, mélangez avec le basilic ciselé, l'huile d'olive et le sel.","Répartissez la préparation sur les tranches de pain grillé.","Servez immédiatement pour garder le pain croustillant."],
+ conseil:"Égouttez légèrement les tomates avant de garnir pour éviter de détremper le pain.",variante:"Ajoutez de la mozzarella en dés ou un filet de vinaigre balsamique.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:false,halal:true},em:'🍅',pop:74},
+
+{id:'pizza-margherita',titre:'Pizza margherita maison',cuisine:'italienne',cats:['gourmand','classique'],diff:'moyen',prep:30,cuisson:12,cout:1,portions:2,cal:640,nutri:{p:24,g:80,l:22},
+ ing:[{id:'farine',qty:300,u:'g'},{id:'levure-boulangere',qty:7,u:'g'},{id:'huile-olive',qty:2,u:'cas'},{id:'tomates-concassees',qty:200,u:'g'},{id:'mozzarella',qty:150,u:'g'},{id:'basilic',qty:6,u:'feuille'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Mélangez la farine, la levure et le sel, ajoutez 180 ml d'eau tiède et l'huile.","Pétrissez 8 minutes jusqu'à obtenir une pâte souple, laissez lever 1h à couvert.","Étalez la pâte finement sur une plaque farinée.","Étalez les tomates concassées assaisonnées, ajoutez la mozzarella en morceaux.","Enfournez 10-12 minutes à 240°C jusqu'à ce que les bords soient dorés.","Ajoutez les feuilles de basilic frais à la sortie du four."],
+ conseil:"Préchauffez bien votre four avec la plaque à l'intérieur pour une pâte plus croustillante.",variante:"Ajoutez un filet d'huile d'olive et un tour de poivre juste avant de servir.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍕',pop:89},
+
+{id:'tiramisu',titre:'Tiramisu',cuisine:'italienne',cats:['dessert','gourmand'],diff:'facile',prep:25,cuisson:0,cout:2,portions:6,cal:380,nutri:{p:7,g:32,l:24},
+ ing:[{id:'mascarpone',qty:500,u:'g'},{id:'oeuf',qty:4,u:''},{id:'sucre',qty:100,u:'g'},{id:'biscuits-speculoos',qty:24,u:''},{id:'cacao-poudre',qty:2,u:'cas'}],
+ etapes:["Séparez les blancs des jaunes d'œufs.","Fouettez les jaunes avec le sucre jusqu'à blanchiment, incorporez le mascarpone.","Montez les blancs en neige ferme et incorporez-les délicatement à la préparation.","Trempez rapidement les biscuits dans du café froid (ou un liquide de votre choix) et tapissez le fond d'un plat.","Recouvrez d'une couche de crème, répétez l'opération une seconde fois.","Saupoudrez généreusement de cacao et réservez au moins 4h au réfrigérateur."],
+ conseil:"Préparez-le la veille : le tiramisu est toujours meilleur après une nuit au frais.",variante:"Remplacez le café par du sirop de fruits rouges pour une version sans caféine.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:false},em:'🍰',pop:87},
+
+{id:'salade-caprese',titre:'Salade caprese',cuisine:'italienne',cats:['rapide','healthy','entree'],diff:'facile',prep:10,cuisson:0,cout:2,portions:3,cal:230,nutri:{p:12,g:6,l:18},
+ ing:[{id:'tomate',qty:4,u:''},{id:'mozzarella',qty:250,u:'g'},{id:'basilic',qty:10,u:'feuille'},{id:'huile-olive',qty:3,u:'cas'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Coupez les tomates et la mozzarella en tranches régulières.","Disposez-les en alternance sur un plat.","Glissez une feuille de basilic entre chaque tranche.","Arrosez d'huile d'olive, salez et poivrez généreusement.","Servez à température ambiante pour un maximum de saveur."],
+ conseil:"Sortez la mozzarella du frigo 20 minutes avant de servir : elle sera bien plus fondante.",variante:"Ajoutez un trait de vinaigre balsamique réduit pour plus de caractère.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🍅',pop:76},
+
+{id:'curry-japonais',titre:'Curry japonais au poulet',cuisine:'japonaise',cats:['plat-mijote','gourmand'],diff:'moyen',prep:15,cuisson:30,cout:2,portions:4,cal:480,nutri:{p:26,g:62,l:14},
+ ing:[{id:'poulet',qty:500,u:'g'},{id:'pomme-de-terre',qty:2,u:''},{id:'carotte',qty:2,u:''},{id:'oignon',qty:2,u:''},{id:'curry-poudre',qty:2,u:'cas'},{id:'farine',qty:2,u:'cas'},{id:'huile-vegetale',qty:2,u:'cas'},{id:'riz',qty:300,u:'g'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites cuire le riz selon les indications du paquet.","Coupez le poulet, les pommes de terre, les carottes et les oignons en morceaux.","Faites dorer le poulet et les oignons dans l'huile.","Ajoutez pommes de terre et carottes, couvrez d'eau à hauteur.","Laissez mijoter 20 minutes, puis ajoutez le curry en poudre mélangé à la farine pour épaissir.","Poursuivez la cuisson 10 minutes en remuant, servez sur le riz."],
+ conseil:"Diluez toujours le mélange curry-farine dans un peu d'eau froide avant de l'ajouter pour éviter les grumeaux.",variante:"Ajoutez une pomme râpée pour une touche sucrée typique du curry japonais.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🍛',pop:72},
+
+{id:'poulet-teriyaki',titre:'Poulet teriyaki',cuisine:'japonaise',cats:['rapide','gourmand'],diff:'facile',prep:10,cuisson:15,cout:2,portions:3,cal:390,nutri:{p:32,g:28,l:14},
+ ing:[{id:'poulet',qty:500,u:'g'},{id:'sauce-soja',qty:4,u:'cas'},{id:'miel',qty:2,u:'cas'},{id:'ail',qty:1,u:'gousse'},{id:'gingembre',qty:1,u:'cac'},{id:'graines-sesame',qty:1,u:'cas'},{id:'riz',qty:250,u:'g'}],
+ etapes:["Faites cuire le riz selon les indications du paquet.","Coupez le poulet en morceaux.","Mélangez sauce soja, miel, ail et gingembre râpés pour la marinade.","Faites dorer le poulet à la poêle 5 minutes.","Versez la marinade, laissez réduire 5-8 minutes jusqu'à ce que la sauce nappe le poulet.","Parsemez de graines de sésame et servez avec le riz."],
+ conseil:"Ne salez pas la marinade, la sauce soja l'est déjà suffisamment.",variante:"Ajoutez des brocolis ou des poivrons sautés pour un plat plus complet.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🍢',pop:83},
+
+{id:'soupe-miso',titre:'Soupe miso',cuisine:'japonaise',cats:['rapide','healthy'],diff:'facile',prep:10,cuisson:10,cout:1,portions:3,cal:80,nutri:{p:6,g:6,l:3},
+ ing:[{id:'algue-nori',qty:1,u:'feuille'},{id:'champignon',qty:100,u:'g'},{id:'oignon',qty:1,u:''},{id:'graines-sesame',qty:1,u:'cac'},{id:'sauce-soja',qty:1,u:'cas'}],
+ etapes:["Portez 800 ml d'eau à frémissement (pas d'ébullition franche).","Émincez finement les champignons et l'oignon.","Ajoutez-les dans l'eau chaude, laissez cuire 5 minutes.","Découpez l'algue nori en petits morceaux et ajoutez-la.","Hors du feu, ajoutez la sauce soja et les graines de sésame."],
+ conseil:"Ne faites jamais bouillir fort une soupe miso, elle perdrait ses arômes.",variante:"Ajoutez des dés de tofu ou des nouilles udon pour un repas plus complet.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:false,halal:true},em:'🍜',pop:64},
+
+{id:'onigiri-thon',titre:'Onigiri au thon',cuisine:'japonaise',cats:['rapide','petit-dej'],diff:'facile',prep:20,cuisson:15,cout:1,portions:4,cal:210,nutri:{p:10,g:38,l:2},
+ ing:[{id:'riz',qty:300,u:'g'},{id:'thon',qty:1,u:'boîte'},{id:'sauce-soja',qty:1,u:'cas'},{id:'algue-nori',qty:2,u:'feuille'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites cuire le riz à sushi selon les indications du paquet, laissez tiédir.","Égouttez le thon et mélangez-le avec la sauce soja.","Mouillez-vous les mains avec de l'eau salée pour éviter que le riz ne colle.","Prenez une boule de riz, creusez le centre, ajoutez une cuillère de thon, refermez et façonnez en triangle.","Enroulez la base de chaque onigiri avec une bande d'algue nori."],
+ conseil:"Utilisez du riz encore tiède, il se façonne beaucoup plus facilement que froid.",variante:"Remplacez le thon par du saumon effeuillé ou un umeboshi (prune salée).",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:true},em:'🍙',pop:68},
+
+{id:'riz-cantonais',titre:'Riz cantonais',cuisine:'japonaise',cats:['rapide','classique'],diff:'facile',prep:10,cuisson:15,cout:1,portions:4,cal:340,nutri:{p:12,g:48,l:10},
+ ing:[{id:'riz',qty:300,u:'g'},{id:'oeuf',qty:2,u:''},{id:'petit-pois',qty:100,u:'g'},{id:'jambon',qty:100,u:'g'},{id:'carotte',qty:1,u:''},{id:'sauce-soja',qty:2,u:'cas'},{id:'huile-vegetale',qty:2,u:'cas'}],
+ etapes:["Faites cuire le riz la veille si possible (il se sautera mieux une fois froid).","Coupez le jambon et la carotte en petits dés.","Battez les œufs et faites-les brouiller rapidement dans un wok, réservez.","Faites revenir carotte et petits pois 3 minutes dans l'huile.","Ajoutez le riz, le jambon et la sauce soja, sautez 5 minutes à feu vif.","Ajoutez les œufs brouillés, mélangez bien et servez chaud."],
+ conseil:"Un riz froid de la veille se sépare beaucoup mieux à la cuisson qu'un riz chaud tout juste cuit.",variante:"Ajoutez des crevettes décortiquées pour une version plus complète.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🍚',pop:75},
+
+{id:'nouilles-udon',titre:'Soupe de nouilles udon',cuisine:'japonaise',cats:['rapide','healthy'],diff:'facile',prep:10,cuisson:15,cout:2,portions:3,cal:340,nutri:{p:18,g:48,l:8},
+ ing:[{id:'nouilles-udon',qty:300,u:'g'},{id:'poulet',qty:200,u:'g'},{id:'champignon',qty:100,u:'g'},{id:'sauce-soja',qty:3,u:'cas'},{id:'gingembre',qty:1,u:'cac'},{id:'ciboulette',qty:1,u:'cas'}],
+ etapes:["Faites cuire les nouilles udon selon les indications du paquet, égouttez.","Émincez le poulet et faites-le dorer avec le gingembre râpé.","Ajoutez les champignons émincés, faites revenir 3 minutes.","Ajoutez 800 ml d'eau et la sauce soja, laissez frémir 8 minutes.","Répartissez les nouilles dans des bols, versez le bouillon et la garniture dessus.","Parsemez de ciboulette ciselée avant de servir."],
+ conseil:"Ajoutez la sauce soja progressivement et goûtez : sa salinité varie selon les marques.",variante:"Ajoutez un œuf mollet coupé en deux sur chaque bol.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🍜',pop:70},
+
+{id:'guacamole',titre:'Guacamole maison',cuisine:'mexicaine',cats:['rapide','healthy','entree'],diff:'facile',prep:10,cuisson:0,cout:2,portions:4,cal:160,nutri:{p:2,g:9,l:14},
+ ing:[{id:'avocat',qty:3,u:''},{id:'citron-vert',qty:1,u:''},{id:'oignon',qty:0.5,u:''},{id:'tomate',qty:1,u:''},{id:'coriandre',qty:2,u:'cas'},{id:'piment-frais',qty:0.5,u:''},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Coupez les avocats en deux, dénoyautez et récupérez la chair à la cuillère.","Écrasez la chair à la fourchette, pas trop finement pour garder du corps.","Pressez le citron vert dessus immédiatement pour éviter l'oxydation.","Ciselez finement l'oignon, la tomate épépinée, la coriandre et le piment.","Mélangez le tout, salez et rectifiez l'assaisonnement."],
+ conseil:"Gardez un noyau d'avocat dans le guacamole et filmez au contact pour le conserver sans qu'il noircisse.",variante:"Ajoutez de l'ail écrasé ou du cumin pour plus de caractère.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🥑',pop:86},
+
+{id:'tacos-poulet',titre:'Tacos au poulet',cuisine:'mexicaine',cats:['rapide','gourmand'],diff:'facile',prep:15,cuisson:15,cout:2,portions:4,cal:420,nutri:{p:26,g:38,l:16},
+ ing:[{id:'poulet',qty:500,u:'g'},{id:'tortillas',qty:8,u:''},{id:'poivron',qty:1,u:''},{id:'oignon',qty:1,u:''},{id:'tomate',qty:2,u:''},{id:'salade',qty:0.5,u:''},{id:'fromage-rape',qty:80,u:'g'},{id:'cumin',qty:1,u:'cac'},{id:'paprika',qty:1,u:'cac'},{id:'huile-olive',qty:2,u:'cas'}],
+ etapes:["Coupez le poulet en lanières, assaisonnez de cumin et paprika.","Faites-le dorer dans l'huile d'olive avec le poivron et l'oignon émincés.","Coupez la tomate en dés et émincez la salade.","Réchauffez les tortillas quelques secondes à la poêle sèche.","Garnissez chaque tortilla de poulet, légumes et fromage râpé."],
+ conseil:"Réchauffez toujours les tortillas juste avant de servir, elles se garnissent bien mieux tièdes.",variante:"Ajoutez une cuillère de guacamole ou de crème fraîche pour plus d'onctuosité.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🌮',pop:84},
+
+{id:'chili-con-carne',titre:'Chili con carne',cuisine:'mexicaine',cats:['plat-mijote','gourmand'],diff:'moyen',prep:15,cuisson:40,cout:2,portions:5,cal:400,nutri:{p:28,g:32,l:16},
+ ing:[{id:'boeuf-hache',qty:500,u:'g'},{id:'haricots-rouges',qty:2,u:'boîte'},{id:'tomates-concassees',qty:2,u:'boîte'},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'poivron',qty:1,u:''},{id:'cumin',qty:1,u:'cas'},{id:'piment-poudre',qty:1,u:'cac'},{id:'huile-olive',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites revenir oignon, ail et poivron dans l'huile d'olive.","Ajoutez la viande hachée, faites-la bien colorer.","Ajoutez le cumin et le piment en poudre, mélangez 1 minute.","Versez les tomates concassées, salez.","Laissez mijoter 25 minutes à couvert.","Ajoutez les haricots rouges égouttés, poursuivez la cuisson 10 minutes."],
+ conseil:"Laissez reposer le chili quelques minutes hors du feu avant de servir, les saveurs se lient encore mieux.",variante:"Ajoutez un carré de chocolat noir en fin de cuisson pour arrondir les saveurs.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:false},em:'🌶️',pop:81},
+
+{id:'quesadillas',titre:'Quesadillas au fromage',cuisine:'mexicaine',cats:['rapide'],diff:'facile',prep:10,cuisson:10,cout:1,portions:2,cal:380,nutri:{p:16,g:30,l:22},
+ ing:[{id:'tortillas',qty:4,u:''},{id:'fromage-rape',qty:150,u:'g'},{id:'poivron',qty:1,u:''},{id:'oignon',qty:0.5,u:''},{id:'huile-olive',qty:1,u:'cas'}],
+ etapes:["Émincez finement le poivron et l'oignon, faites-les revenir 5 minutes dans l'huile.","Répartissez le fromage râpé sur une tortilla, ajoutez les légumes.","Couvrez avec une seconde tortilla.","Faites dorer 2-3 minutes de chaque côté dans une poêle chaude jusqu'à ce que le fromage fonde.","Coupez en parts triangulaires avant de servir."],
+ conseil:"Pressez légèrement la quesadilla avec une spatule pendant la cuisson pour bien souder les deux tortillas.",variante:"Ajoutez du poulet effiloché ou des haricots rouges pour un repas plus complet.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🧀',pop:73},
+
+{id:'salsa-pico-de-gallo',titre:'Salsa fraîche pico de gallo',cuisine:'mexicaine',cats:['rapide','healthy','entree'],diff:'facile',prep:10,cuisson:0,cout:1,portions:4,cal:40,nutri:{p:1,g:8,l:0.5},
+ ing:[{id:'tomate',qty:4,u:''},{id:'oignon',qty:0.5,u:''},{id:'coriandre',qty:3,u:'cas'},{id:'citron-vert',qty:1,u:''},{id:'piment-frais',qty:0.5,u:''},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Coupez les tomates épépinées en petits dés.","Émincez très finement l'oignon et le piment.","Ciselez la coriandre.","Mélangez tous les ingrédients dans un bol.","Pressez le citron vert dessus, salez et mélangez."],
+ conseil:"Laissez reposer 15 minutes au frais avant de servir pour que les saveurs se mélangent.",variante:"Ajoutez de la mangue en dés pour une version sucrée-salée.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🍅',pop:66},
+
+{id:'curry-legumes',titre:'Curry de légumes',cuisine:'indienne',cats:['vegetarien-friendly','healthy','plat-mijote'],diff:'facile',prep:15,cuisson:25,cout:1,portions:4,cal:260,nutri:{p:6,g:30,l:12},
+ ing:[{id:'pomme-de-terre',qty:2,u:''},{id:'carotte',qty:2,u:''},{id:'chou-fleur',qty:0.5,u:''},{id:'petit-pois',qty:100,u:'g'},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'gingembre',qty:1,u:'cac'},{id:'curry-poudre',qty:2,u:'cas'},{id:'lait-coco',qty:400,u:'ml'},{id:'huile-vegetale',qty:2,u:'cas'},{id:'riz',qty:300,u:'g'}],
+ etapes:["Faites cuire le riz selon les indications du paquet.","Faites revenir oignon, ail et gingembre dans l'huile.","Ajoutez le curry en poudre, mélangez 1 minute pour le torréfier légèrement.","Ajoutez pommes de terre, carottes et chou-fleur coupés en morceaux.","Versez le lait de coco, couvrez et laissez mijoter 20 minutes.","Ajoutez les petits pois en fin de cuisson, servez avec le riz."],
+ conseil:"Faites toujours revenir les épices sèches quelques instants dans l'huile chaude : cela développe leurs arômes.",variante:"Ajoutez des pois chiches ou du tofu pour plus de protéines.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🍛',pop:78},
+
+{id:'dahl-lentilles',titre:'Dahl de lentilles corail',cuisine:'indienne',cats:['vegetarien-friendly','healthy','rapide'],diff:'facile',prep:10,cuisson:25,cout:1,portions:4,cal:230,nutri:{p:12,g:34,l:5},
+ ing:[{id:'lentilles-corail',qty:250,u:'g'},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'gingembre',qty:1,u:'cac'},{id:'curcuma',qty:1,u:'cac'},{id:'cumin',qty:1,u:'cac'},{id:'lait-coco',qty:200,u:'ml'},{id:'tomates-concassees',qty:1,u:'boîte'},{id:'huile-vegetale',qty:1,u:'cas'}],
+ etapes:["Rincez les lentilles corail à l'eau claire.","Faites revenir oignon, ail et gingembre dans l'huile.","Ajoutez curcuma et cumin, mélangez 30 secondes.","Ajoutez les lentilles, les tomates concassées et 400 ml d'eau.","Laissez mijoter 20 minutes en remuant régulièrement jusqu'à ce que les lentilles soient fondantes.","Ajoutez le lait de coco en fin de cuisson, réchauffez sans bouillir."],
+ conseil:"Les lentilles corail cuisent vite et n'ont pas besoin de trempage préalable.",variante:"Ajoutez des épinards frais 2 minutes avant la fin de cuisson.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🍛',pop:74},
+
+{id:'tikka-masala',titre:'Poulet tikka masala simplifié',cuisine:'indienne',cats:['gourmand','plat-mijote'],diff:'moyen',prep:20,cuisson:30,cout:2,portions:4,cal:410,nutri:{p:30,g:16,l:24},
+ ing:[{id:'poulet',qty:500,u:'g'},{id:'yaourt-nature',qty:150,u:'g'},{id:'oignon',qty:1,u:''},{id:'ail',qty:2,u:'gousse'},{id:'gingembre',qty:1,u:'cac'},{id:'curry-poudre',qty:2,u:'cas'},{id:'paprika',qty:1,u:'cac'},{id:'tomates-concassees',qty:1,u:'boîte'},{id:'creme-fraiche',qty:100,u:'ml'},{id:'huile-vegetale',qty:2,u:'cas'},{id:'riz',qty:300,u:'g'}],
+ etapes:["Coupez le poulet en morceaux et faites-le mariner 20 minutes dans le yaourt, l'ail et le gingembre si le temps le permet.","Faites cuire le riz selon les indications du paquet.","Faites revenir l'oignon dans l'huile, ajoutez curry et paprika.","Ajoutez le poulet mariné, faites dorer 5 minutes.","Versez les tomates concassées, laissez mijoter 20 minutes.","Ajoutez la crème fraîche en fin de cuisson, servez avec le riz."],
+ conseil:"Même sans mariner longtemps, le yaourt attendrit déjà bien la viande en quelques minutes.",variante:"Remplacez la crème fraîche par du lait de coco pour une version sans lactose.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:true},em:'🍛',pop:80},
+
+{id:'couscous-vegetarien',titre:'Couscous végétarien',cuisine:'maghrebine',cats:['vegetarien-friendly','plat-mijote'],diff:'moyen',prep:20,cuisson:35,cout:1,portions:4,cal:340,nutri:{p:10,g:56,l:8},
+ ing:[{id:'semoule',qty:300,u:'g'},{id:'carotte',qty:2,u:''},{id:'courgette',qty:2,u:''},{id:'pois-chiches',qty:1,u:'boîte'},{id:'oignon',qty:1,u:''},{id:'tomate',qty:2,u:''},{id:'curcuma',qty:1,u:'cac'},{id:'cumin',qty:1,u:'cac'},{id:'huile-olive',qty:2,u:'cas'},{id:'bouillon-cube',qty:1,u:''}],
+ etapes:["Faites revenir l'oignon dans l'huile d'olive.","Ajoutez carotte, courgette et tomate coupées en gros morceaux.","Ajoutez curcuma, cumin et le bouillon cube, couvrez d'eau.","Laissez mijoter 25 minutes, ajoutez les pois chiches égouttés en fin de cuisson.","Préparez la semoule selon les indications du paquet, égrainez-la à la fourchette avec un filet d'huile.","Servez la semoule surmontée des légumes et de leur bouillon."],
+ conseil:"Égrainez toujours la semoule à la fourchette, jamais avec une cuillère, pour éviter qu'elle ne colle.",variante:"Ajoutez des raisins secs pour une touche sucrée-salée typique.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:false,halal:true},em:'🥘',pop:72},
+
+{id:'tajine-poulet-abricots',titre:'Tajine de poulet aux abricots',cuisine:'maghrebine',cats:['gourmand','plat-mijote'],diff:'moyen',prep:20,cuisson:45,cout:2,portions:4,cal:380,nutri:{p:30,g:26,l:16},
+ ing:[{id:'poulet',qty:800,u:'g'},{id:'abricot',qty:12,u:''},{id:'oignon',qty:2,u:''},{id:'ail',qty:2,u:'gousse'},{id:'gingembre',qty:1,u:'cac'},{id:'cannelle',qty:1,u:'cac'},{id:'miel',qty:2,u:'cas'},{id:'amandes',qty:40,u:'g'},{id:'huile-olive',qty:2,u:'cas'},{id:'bouillon-cube',qty:1,u:''}],
+ etapes:["Faites dorer les morceaux de poulet dans l'huile d'olive, réservez.","Faites revenir oignon, ail et gingembre.","Remettez le poulet, ajoutez cannelle, miel et le bouillon dilué dans 300 ml d'eau.","Couvrez et laissez mijoter 30 minutes.","Ajoutez les abricots secs, poursuivez la cuisson 10 minutes.","Parsemez d'amandes légèrement torréfiées avant de servir."],
+ conseil:"Faites toujours dorer les amandes à sec dans une poêle avant de les ajouter, cela révèle leur goût.",variante:"Remplacez les abricots par des pruneaux pour une version plus classique.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:true,halal:true},em:'🍑',pop:70},
+
+{id:'riz-basmati-epices',titre:'Riz basmati aux épices',cuisine:'indienne',cats:['rapide','vegetarien-friendly'],diff:'facile',prep:5,cuisson:15,cout:1,portions:4,cal:220,nutri:{p:4,g:46,l:3},
+ ing:[{id:'riz',qty:300,u:'g'},{id:'oignon',qty:0.5,u:''},{id:'cumin',qty:1,u:'cac'},{id:'curcuma',qty:0.5,u:'cac'},{id:'huile-vegetale',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Rincez le riz basmati à l'eau claire jusqu'à ce qu'elle soit claire.","Faites revenir l'oignon émincé dans l'huile 2 minutes.","Ajoutez le cumin et le curcuma, mélangez 30 secondes.","Ajoutez le riz, mélangez pour bien l'enrober des épices.","Couvrez d'eau (1,5 fois le volume de riz), salez, couvrez et laissez cuire 12 minutes à feu doux."],
+ conseil:"Ne soulevez pas le couvercle pendant la cuisson, la vapeur est essentielle à la cuisson du riz.",variante:"Ajoutez des raisins secs et des amandes effilées pour un riz pilaf festif.",
+ filtres:{vegetarien:true,vegan:true,sansGluten:true,halal:true},em:'🍚',pop:62},
+
+{id:'burger-maison',titre:'Burger maison',cuisine:'americaine',cats:['gourmand','rapide'],diff:'facile',prep:15,cuisson:10,cout:2,portions:4,cal:610,nutri:{p:32,g:38,l:34},
+ ing:[{id:'pain-burger',qty:4,u:''},{id:'boeuf-hache',qty:600,u:'g'},{id:'fromage-rape',qty:120,u:'g'},{id:'salade',qty:0.5,u:''},{id:'tomate',qty:1,u:''},{id:'oignon',qty:0.5,u:''},{id:'moutarde',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Formez 4 steaks avec la viande hachée, salez et poivrez.","Faites cuire les steaks 3-4 minutes de chaque côté dans une poêle bien chaude.","Ajoutez le fromage sur les steaks 1 minute avant la fin pour le faire fondre.","Faites toaster légèrement les pains à la poêle.","Tartinez de moutarde, garnissez de salade, tomate et oignon émincés.","Montez le burger avec le steak fromagé et refermez."],
+ conseil:"Ne pressez jamais le steak avec la spatule pendant la cuisson, il perdrait son jus.",variante:"Ajoutez des oignons caramélisés ou du bacon pour plus de gourmandise.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🍔',pop:91},
+
+{id:'mac-and-cheese',titre:'Mac and cheese maison',cuisine:'americaine',cats:['gourmand','rapide','vegetarien-friendly'],diff:'facile',prep:10,cuisson:20,cout:1,portions:4,cal:520,nutri:{p:20,g:56,l:22},
+ ing:[{id:'pates',qty:350,u:'g'},{id:'beurre',qty:40,u:'g'},{id:'farine',qty:40,u:'g'},{id:'lait',qty:500,u:'ml'},{id:'fromage-rape',qty:250,u:'g'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Faites cuire les pâtes (type coudes) al dente, égouttez.","Faites fondre le beurre, ajoutez la farine et mélangez 1 minute pour un roux.","Versez le lait petit à petit en fouettant pour éviter les grumeaux.","Laissez épaissir 5 minutes à feu doux en remuant.","Ajoutez les 3/4 du fromage râpé, mélangez jusqu'à ce qu'il fonde.","Mélangez la sauce aux pâtes, versez dans un plat, couvrez du reste de fromage et gratinez 10 minutes au four à 200°C."],
+ conseil:"Râpez votre fromage vous-même : il fond bien mieux qu'un fromage déjà râpé du commerce.",variante:"Ajoutez des lardons ou de la chapelure grillée sur le dessus pour du croustillant.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🧀',pop:85},
+
+{id:'pancakes',titre:'Pancakes moelleux',cuisine:'americaine',cats:['petit-dej','dessert','rapide'],diff:'facile',prep:10,cuisson:15,cout:1,portions:3,cal:290,nutri:{p:8,g:42,l:9},
+ ing:[{id:'farine',qty:250,u:'g'},{id:'lait',qty:300,u:'ml'},{id:'oeuf',qty:2,u:''},{id:'levure-chimique',qty:2,u:'cac'},{id:'sucre',qty:2,u:'cas'},{id:'beurre',qty:30,u:'g'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Mélangez farine, levure, sucre et sel dans un saladier.","Ajoutez les œufs et le lait, fouettez jusqu'à obtenir une pâte lisse sans grumeaux.","Ajoutez le beurre fondu tiédi.","Laissez reposer la pâte 10 minutes.","Faites cuire des petites louches de pâte dans une poêle chaude légèrement beurrée, 2 minutes de chaque côté jusqu'à ce que des bulles apparaissent en surface avant de retourner."],
+ conseil:"Ne retournez le pancake qu'une seule fois, dès que des bulles se forment en surface.",variante:"Ajoutez des myrtilles ou des pépites de chocolat directement dans la pâte.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🥞',pop:88},
+
+{id:'sandwich-club',titre:'Sandwich club',cuisine:'americaine',cats:['rapide'],diff:'facile',prep:12,cuisson:8,cout:2,portions:2,cal:480,nutri:{p:26,g:36,l:24},
+ ing:[{id:'pain',qty:6,u:'tranche'},{id:'poulet',qty:200,u:'g'},{id:'lardons',qty:80,u:'g'},{id:'salade',qty:0.5,u:''},{id:'tomate',qty:1,u:''},{id:'oeuf',qty:2,u:''},{id:'moutarde',qty:1,u:'cas'}],
+ etapes:["Faites cuire le poulet à la poêle, tranchez-le finement.","Faites dorer les lardons à sec.","Faites cuire les œufs durs, écalez et tranchez-les.","Faites griller les tranches de pain.","Montez le sandwich en 2 étages : pain, salade, tomate, poulet, pain, lardons, œuf, moutarde, pain.","Maintenez avec des piques en bois et coupez en triangles."],
+ conseil:"Toastez bien le pain, c'est ce qui permet au club sandwich de tenir malgré ses multiples couches.",variante:"Remplacez le poulet par de la dinde ou ajoutez de l'avocat.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:false},em:'🥪',pop:71},
+
+{id:'salade-cesar',titre:'Salade César',cuisine:'americaine',cats:['rapide','healthy'],diff:'facile',prep:15,cuisson:10,cout:2,portions:3,cal:380,nutri:{p:24,g:14,l:26},
+ ing:[{id:'salade',qty:1,u:''},{id:'poulet',qty:300,u:'g'},{id:'parmesan',qty:50,u:'g'},{id:'pain',qty:2,u:'tranche'},{id:'ail',qty:1,u:'gousse'},{id:'huile-olive',qty:3,u:'cas'},{id:'moutarde',qty:1,u:'cac'},{id:'citron',qty:0.5,u:''}],
+ etapes:["Coupez le pain en dés, faites-le dorer à la poêle avec l'ail écrasé et un peu d'huile pour des croûtons maison.","Faites cuire le poulet à la poêle, tranchez-le.","Lavez et déchirez la salade en morceaux.","Préparez la sauce : mélangez huile d'olive, moutarde, jus de citron et un peu de parmesan râpé.","Mélangez salade, poulet, croûtons et sauce.","Parsemez de copeaux de parmesan avant de servir."],
+ conseil:"Ajoutez la sauce juste avant de servir pour que la salade reste croquante.",variante:"Ajoutez des filets d'anchois pour une sauce César plus traditionnelle.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🥗',pop:77},
+
+{id:'wraps-poulet',titre:'Wraps au poulet croustillant',cuisine:'americaine',cats:['rapide'],diff:'facile',prep:15,cuisson:12,cout:2,portions:3,cal:410,nutri:{p:26,g:38,l:16},
+ ing:[{id:'tortillas',qty:3,u:''},{id:'poulet',qty:350,u:'g'},{id:'salade',qty:0.5,u:''},{id:'tomate',qty:1,u:''},{id:'yaourt-nature',qty:3,u:'cas'},{id:'paprika',qty:1,u:'cac'},{id:'huile-olive',qty:1,u:'cas'}],
+ etapes:["Coupez le poulet en lanières, assaisonnez de paprika.","Faites-le dorer et croustiller dans l'huile d'olive 8-10 minutes.","Émincez la salade et coupez la tomate en dés.","Mélangez le yaourt avec un peu de paprika pour la sauce.","Réchauffez les tortillas, garnissez de salade, tomate, poulet et sauce.","Roulez fermement en repliant les côtés."],
+ conseil:"Roulez le wrap serré dès le début, cela évite qu'il ne s'ouvre à la dégustation.",variante:"Ajoutez du fromage râpé ou de l'avocat pour plus de gourmandise.",
+ filtres:{vegetarien:false,vegan:false,sansGluten:false,halal:true},em:'🌯',pop:75},
+
+{id:'fondant-chocolat',titre:'Fondant au chocolat',cuisine:'francaise',cats:['dessert','gourmand'],diff:'facile',prep:10,cuisson:12,cout:1,portions:6,cal:330,nutri:{p:5,g:28,l:22},
+ ing:[{id:'chocolat-patissier',qty:200,u:'g'},{id:'beurre',qty:150,u:'g'},{id:'oeuf',qty:4,u:''},{id:'sucre',qty:120,u:'g'},{id:'farine',qty:70,u:'g'}],
+ etapes:["Faites fondre le chocolat et le beurre ensemble au bain-marie ou au micro-ondes.","Fouettez les œufs avec le sucre jusqu'à blanchiment.","Incorporez le chocolat fondu tiédi.","Ajoutez la farine tamisée, mélangez juste assez pour homogénéiser.","Versez dans un moule beurré, enfournez 11-12 minutes à 210°C : le centre doit rester coulant."],
+ conseil:"Surveillez bien la cuisson : quelques minutes de trop et le fondant devient un gâteau au chocolat classique.",variante:"Ajoutez un cœur de caramel au beurre salé au centre de chaque moule avant cuisson.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍫',pop:93},
+
+{id:'mousse-chocolat',titre:'Mousse au chocolat',cuisine:'francaise',cats:['dessert','classique'],diff:'facile',prep:15,cuisson:0,cout:1,portions:5,cal:240,nutri:{p:6,g:18,l:16},
+ ing:[{id:'chocolat-patissier',qty:200,u:'g'},{id:'oeuf',qty:5,u:''},{id:'sucre',qty:20,u:'g'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites fondre le chocolat doucement au bain-marie.","Séparez les blancs des jaunes.","Incorporez les jaunes un à un dans le chocolat tiédi.","Montez les blancs en neige ferme avec une pincée de sel, ajoutez le sucre en fin de montage.","Incorporez délicatement les blancs au chocolat en 3 fois, à la spatule, de bas en haut.","Répartissez dans des ramequins et réservez au moins 3h au frais."],
+ conseil:"Incorporez toujours les blancs délicatement pour ne pas casser leur légèreté, c'est elle qui aère la mousse.",variante:"Ajoutez une pointe de café soluble ou de piment d'Espelette au chocolat fondu.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🍫',pop:89},
+
+{id:'cookies',titre:'Cookies moelleux',cuisine:'americaine',cats:['dessert','rapide'],diff:'facile',prep:15,cuisson:12,cout:1,portions:16,cal:180,nutri:{p:2,g:22,l:9},
+ ing:[{id:'farine',qty:280,u:'g'},{id:'beurre',qty:150,u:'g'},{id:'sucre',qty:150,u:'g'},{id:'oeuf',qty:1,u:''},{id:'chocolat-patissier',qty:150,u:'g'},{id:'levure-chimique',qty:1,u:'cac'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Mélangez le beurre mou avec le sucre jusqu'à obtenir une texture crémeuse.","Ajoutez l'œuf, mélangez.","Ajoutez la farine, la levure et le sel, mélangez sans trop travailler la pâte.","Incorporez le chocolat grossièrement haché.","Formez des boules, aplatissez légèrement, espacez-les sur une plaque.","Enfournez 10-12 minutes à 180°C : ils doivent rester pâles au centre, ils durciront en refroidissant."],
+ conseil:"Sortez les cookies du four dès que les bords commencent tout juste à dorer, pas plus.",variante:"Ajoutez des noix de pécan concassées pour plus de croquant.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍪',pop:90},
+
+{id:'riz-au-lait',titre:'Riz au lait',cuisine:'francaise',cats:['dessert','classique'],diff:'facile',prep:5,cuisson:35,cout:1,portions:4,cal:230,nutri:{p:7,g:38,l:5},
+ ing:[{id:'riz',qty:150,u:'g'},{id:'lait',qty:800,u:'ml'},{id:'sucre',qty:60,u:'g'},{id:'sucre-vanille',qty:1,u:'sachet'},{id:'cannelle',qty:1,u:'pincée'}],
+ etapes:["Portez le lait à frémissement.","Ajoutez le riz, baissez le feu au minimum.","Laissez cuire 30-35 minutes à feu très doux en remuant régulièrement, jusqu'à absorption presque complète du lait.","Ajoutez le sucre et le sucre vanillé en fin de cuisson.","Répartissez dans des ramequins, saupoudrez d'une pincée de cannelle, servez tiède ou froid."],
+ conseil:"Remuez souvent en fin de cuisson pour éviter que le riz n'attache au fond de la casserole.",variante:"Ajoutez un caramel au fond des ramequins avant de verser le riz au lait.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:true,halal:true},em:'🍚',pop:67},
+
+{id:'crumble-pommes',titre:'Crumble aux pommes',cuisine:'francaise',cats:['dessert','classique'],diff:'facile',prep:15,cuisson:30,cout:1,portions:6,cal:290,nutri:{p:3,g:42,l:12},
+ ing:[{id:'pomme',qty:6,u:''},{id:'farine',qty:150,u:'g'},{id:'beurre',qty:100,u:'g'},{id:'sucre',qty:100,u:'g'},{id:'cannelle',qty:1,u:'cac'}],
+ etapes:["Épluchez et coupez les pommes en morceaux, disposez-les dans un plat à gratin avec la cannelle.","Du bout des doigts, sablez farine, beurre froid en dés et sucre jusqu'à obtenir une texture de gros sable.","Répartissez ce crumble sur les pommes.","Enfournez 30 minutes à 180°C jusqu'à ce que le dessus soit bien doré."],
+ conseil:"Ne travaillez pas trop la pâte à crumble, elle doit rester grumeleuse pour bien croustiller.",variante:"Ajoutez des flocons d'avoine dans la pâte à crumble pour plus de croquant.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍏',pop:84},
+
+{id:'banana-bread',titre:'Banana bread',cuisine:'americaine',cats:['dessert','petit-dej'],diff:'facile',prep:15,cuisson:50,cout:1,portions:8,cal:250,nutri:{p:4,g:38,l:9},
+ ing:[{id:'banane',qty:4,u:''},{id:'farine',qty:250,u:'g'},{id:'sucre',qty:120,u:'g'},{id:'oeuf',qty:2,u:''},{id:'beurre',qty:80,u:'g'},{id:'levure-chimique',qty:1,u:'cac'},{id:'cannelle',qty:1,u:'cac'}],
+ etapes:["Écrasez les bananes bien mûres à la fourchette.","Mélangez le beurre fondu avec le sucre, ajoutez les œufs.","Incorporez la purée de banane.","Ajoutez la farine, la levure et la cannelle, mélangez sans trop travailler.","Versez dans un moule à cake beurré, enfournez 45-50 minutes à 170°C."],
+ conseil:"Plus les bananes sont mûres et tachetées, plus le banana bread sera parfumé et moelleux.",variante:"Ajoutez des noix concassées ou des pépites de chocolat à la pâte.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍌',pop:79},
+
+{id:'toast-avocat-oeuf',titre:'Toast avocat-œuf poché',cuisine:'americaine',cats:['petit-dej','rapide','healthy'],diff:'facile',prep:8,cuisson:5,cout:2,portions:2,cal:320,nutri:{p:14,g:24,l:19},
+ ing:[{id:'pain',qty:2,u:'tranche'},{id:'avocat',qty:1,u:''},{id:'oeuf',qty:2,u:''},{id:'citron',qty:0.5,u:''},{id:'vinaigre',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'},{id:'poivre',qty:1,u:'pincée'}],
+ etapes:["Faites griller les tranches de pain.","Écrasez l'avocat à la fourchette avec le jus de citron, sel et poivre.","Portez une casserole d'eau frémissante additionnée de vinaigre, créez un tourbillon et faites glisser l'œuf cassé au centre.","Laissez pocher 3 minutes, retirez à l'écumoire.","Tartinez le pain grillé d'avocat écrasé, déposez l'œuf poché dessus, poivrez généreusement."],
+ conseil:"Un œuf bien frais poche beaucoup mieux : le blanc reste compact autour du jaune.",variante:"Ajoutez des graines de sésame ou quelques gouttes de sauce piquante.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🥑',pop:82},
+
+{id:'salade-pates-rapide',titre:'Salade de pâtes rapide',cuisine:'italienne',cats:['rapide','healthy'],diff:'facile',prep:15,cuisson:10,cout:1,portions:4,cal:340,nutri:{p:12,g:48,l:11},
+ ing:[{id:'pates',qty:300,u:'g'},{id:'tomate',qty:2,u:''},{id:'mozzarella',qty:125,u:'g'},{id:'basilic',qty:6,u:'feuille'},{id:'olives',qty:50,u:'g'},{id:'huile-olive',qty:3,u:'cas'},{id:'vinaigre-balsamique',qty:1,u:'cas'},{id:'sel',qty:1,u:'pincée'}],
+ etapes:["Faites cuire les pâtes al dente, égouttez et laissez refroidir.","Coupez les tomates et la mozzarella en dés.","Mélangez les pâtes froides avec les tomates, la mozzarella et les olives.","Ajoutez le basilic ciselé.","Assaisonnez d'huile d'olive, de vinaigre balsamique et de sel, mélangez bien."],
+ conseil:"Rincez les pâtes à l'eau froide après cuisson pour stopper la cuisson et éviter qu'elles ne collent.",variante:"Ajoutez du thon ou des dés de jambon pour plus de protéines.",
+ filtres:{vegetarien:true,vegan:false,sansGluten:false,halal:true},em:'🍝',pop:76},
+];
+
+const RECIPE_COUNT = R.length;
+const ALL_CUISINES = [...new Set(R.map(r=>r.cuisine))];
+const CUISINE_LABELS = {francaise:'Française',italienne:'Italienne',japonaise:'Japonaise',mexicaine:'Mexicaine',indienne:'Indienne',maghrebine:'Maghrébine',americaine:'Américaine'};
+const GRADIENTS = ['linear-gradient(135deg,#3e6b4e,#0c0d0b)','linear-gradient(135deg,#8fd9a8,#1d201c)','linear-gradient(135deg,#4f8a63,#141613)','linear-gradient(135deg,#5c5e57,#0c0d0b)','linear-gradient(135deg,#3e6b4e,#8fd9a8)'];
+function gradientFor(id){ let h=0; for(let i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return GRADIENTS[h%GRADIENTS.length]; }
+
+/* ---- Illustrations de plats (SVG génératif) + emplacement pour vraies photos ---- */
+function hc(h,s,l){ return `hsl(${h},${s}%,${l}%)`; }
+const PLATE_BASE=`<ellipse cx="120" cy="152" rx="72" ry="9" fill="rgba(10,12,9,.16)"/><ellipse cx="120" cy="116" rx="88" ry="44" fill="#f7f5ef"/><ellipse cx="120" cy="116" rx="88" ry="44" fill="none" stroke="rgba(10,12,9,.06)" stroke-width="2"/>`;
+function bowlBase(fill){
+  return `<ellipse cx="120" cy="150" rx="70" ry="9" fill="rgba(10,12,9,.16)"/><path d="M36,84 Q36,144 120,144 Q204,144 204,84 L204,80 L36,80 Z" fill="#f7f5ef"/><ellipse cx="120" cy="80" rx="84" ry="15" fill="#efece3"/><ellipse cx="120" cy="81" rx="70" ry="10" fill="${fill}"/>`;
+}
+function dishArt(type,hue){
+  const base=hc(hue,52,52),dark=hc(hue,50,36),light=hc(hue,60,72),deep=hc(hue,42,26);
+  let inner='';
+  switch(type){
+    case 'pasta':
+      inner=bowlBase(hc(38,65,78))+`<path d="M62,80 Q80,70 98,80 T134,80 T170,80" stroke="${light}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68,84 Q86,76 104,84 T140,84 T176,84" stroke="${base}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="100" cy="76" r="4" fill="${hc(6,60,50)}"/><circle cx="140" cy="78" r="3.5" fill="${hc(6,60,50)}"/><circle cx="120" cy="73" r="3" fill="${hc(100,40,42)}"/>`;
+      break;
+    case 'soup':
+      inner=bowlBase(base)+`<circle cx="100" cy="79" r="5" fill="${light}"/><circle cx="140" cy="82" r="4" fill="${dark}"/><path d="M100,60 Q104,50 98,42" stroke="rgba(0,0,0,.12)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M138,58 Q142,48 136,40" stroke="rgba(0,0,0,.12)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 'rice':
+      inner=bowlBase(hc(45,35,88))+Array.from({length:14}).map((_,i)=>{const gx=64+(i%7)*15+((i>6)?7:0),gy=76+Math.floor(i/7)*7;return `<ellipse cx="${gx}" cy="${gy}" rx="5" ry="3" fill="#fffdf6" stroke="rgba(0,0,0,.05)"/>`;}).join('')+`<circle cx="120" cy="72" r="9" fill="${hc(45,85,58)}"/>`;
+      break;
+    case 'curry':
+      inner=bowlBase(deep)+`<ellipse cx="98" cy="76" rx="12" ry="7" fill="${base}"/><ellipse cx="140" cy="80" rx="10" ry="6" fill="${light}"/><ellipse cx="122" cy="70" rx="8" ry="5" fill="${dark}"/><path d="M100,58 Q104,48 98,40" stroke="rgba(0,0,0,.12)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 'noodles':
+      inner=bowlBase(hc(38,30,30))+`<path d="M62,80 Q80,68 98,80 T134,80 T170,80" stroke="${light}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68,86 Q86,74 104,86 T140,86 T176,86" stroke="${base}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="150" y="52" width="4" height="34" rx="2" fill="#c9a26a" transform="rotate(18 152 69)"/><rect x="160" y="52" width="4" height="34" rx="2" fill="#c9a26a" transform="rotate(10 162 69)"/>`;
+      break;
+    case 'dip':
+      inner=`<ellipse cx="120" cy="140" rx="60" ry="8" fill="rgba(10,12,9,.16)"/><ellipse cx="120" cy="112" rx="58" ry="34" fill="#efece3"/><ellipse cx="120" cy="108" rx="46" ry="24" fill="${base}"/><circle cx="105" cy="100" r="3" fill="${dark}"/><circle cx="130" cy="104" r="3" fill="${light}"/><circle cx="118" cy="112" r="3" fill="${dark}"/><path d="M136,92 q8,-6 14,0 q-4,8 -14,4z" fill="${hc(110,45,36)}"/>`;
+      break;
+    case 'salad':
+      inner=PLATE_BASE+`<path d="M84,110 q-6,-20 12,-24 q10,10 -2,26z" fill="${hc(100,40,44)}"/><path d="M130,112 q4,-22 22,-18 q4,14 -12,22z" fill="${hc(96,45,50)}"/><path d="M100,124 q-4,-14 10,-18 q8,8 -2,20z" fill="${hc(104,35,38)}"/><circle cx="150" cy="118" r="8" fill="${hc(6,58,52)}"/><circle cx="96" cy="128" r="6" fill="${hc(6,58,56)}"/><rect x="118" y="112" width="8" height="8" rx="2" fill="#f2efe4"/><rect x="140" y="128" width="7" height="7" rx="2" fill="#f2efe4"/>`;
+      break;
+    case 'grilled':
+      inner=PLATE_BASE+`<path d="M78,118 q10,-24 44,-18 q22,6 12,28 q-14,16 -40,8 q-18,-6 -16,-18z" fill="${base}"/><path d="M92,108 l30,14M100,102 l30,16M84,116 l28,12" stroke="${deep}" stroke-width="3" stroke-linecap="round"/><ellipse cx="168" cy="122" rx="20" ry="10" fill="${hc(45,55,80)}"/>`;
+      break;
+    case 'omelette':
+      inner=PLATE_BASE+`<path d="M76,110 q20,-26 68,-10 q14,20 -10,32 q-40,14 -58,-22z" fill="${hc(46,80,64)}"/><path d="M100,104 q20,-6 34,6" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="112" cy="120" r="3" fill="${hc(100,40,38)}"/><circle cx="130" cy="112" r="2.5" fill="${hc(100,40,38)}"/>`;
+      break;
+    case 'toast':
+      inner=PLATE_BASE+`<rect x="82" y="100" width="76" height="30" rx="6" fill="#e8c98a"/><rect x="82" y="100" width="76" height="30" rx="6" fill="none" stroke="#c9a468" stroke-width="2"/><circle cx="102" cy="106" r="7" fill="${base}"/><circle cx="122" cy="110" r="6" fill="${dark}"/><circle cx="140" cy="105" r="5" fill="${light}"/><path d="M96,118 q6,-4 10,0" stroke="${hc(100,45,40)}" stroke-width="2" fill="none"/>`;
+      break;
+    case 'pizza':
+      inner=PLATE_BASE+`<path d="M120,88 L162,132 Q120,144 78,132 Z" fill="${hc(40,70,66)}"/><path d="M120,88 L162,132 Q120,144 78,132 Z" fill="none" stroke="${hc(32,55,50)}" stroke-width="3"/><circle cx="112" cy="112" r="5" fill="${base}"/><circle cx="130" cy="120" r="5" fill="${base}"/><circle cx="120" cy="102" r="4" fill="${dark}"/>`;
+      break;
+    case 'cookies':
+      inner=PLATE_BASE+`<circle cx="100" cy="118" r="18" fill="${hc(32,45,58)}"/><circle cx="132" cy="112" r="18" fill="${hc(32,45,54)}"/><circle cx="118" cy="132" r="16" fill="${hc(32,45,50)}"/>${[[94,112],[106,124],[128,106],[138,118],[112,130],[124,138]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${hc(20,40,20)}"/>`).join('')}`;
+      break;
+    case 'burger':
+      inner=`<ellipse cx="120" cy="146" rx="62" ry="8" fill="rgba(10,12,9,.16)"/><path d="M64,96 Q64,66 120,66 Q176,66 176,96 Z" fill="${hc(32,55,62)}"/><rect x="62" y="94" width="116" height="9" rx="4" fill="${hc(46,70,50)}"/><rect x="60" y="103" width="120" height="12" rx="4" fill="${hc(38,80,58)}"/><rect x="64" y="115" width="112" height="14" rx="5" fill="${hc(20,45,28)}"/><rect x="62" y="129" width="116" height="9" rx="4" fill="${hc(0,0,96)}"/><path d="M60,140 Q120,150 180,140 L178,146 Q120,156 62,146 Z" fill="${hc(32,50,54)}"/>${[[86,80],[104,76],[122,80],[140,76]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#fff"/>`).join('')}`;
+      break;
+    case 'sandwich':
+      inner=`<ellipse cx="120" cy="140" rx="60" ry="8" fill="rgba(10,12,9,.16)"/><rect x="58" y="70" width="14" height="62" rx="3" fill="${hc(38,55,68)}"/><rect x="168" y="70" width="14" height="62" rx="3" fill="${hc(38,55,68)}"/><rect x="72" y="76" width="96" height="10" fill="${hc(46,68,52)}"/><rect x="72" y="88" width="96" height="8" fill="${base}"/><rect x="72" y="98" width="96" height="10" fill="#fff"/><rect x="72" y="110" width="96" height="8" fill="${dark}"/><rect x="72" y="120" width="96" height="10" fill="${hc(46,68,52)}"/>`;
+      break;
+    case 'cake':
+      inner=`<ellipse cx="120" cy="140" rx="58" ry="8" fill="rgba(10,12,9,.16)"/><path d="M66,132 L96,66 L166,90 L150,132 Z" fill="${hc(30,45,60)}"/><path d="M96,66 L166,90 L160,104 L92,80 Z" fill="${base}"/><path d="M92,80 L160,104 L156,116 L88,92 Z" fill="${light}"/><path d="M88,92 L156,116 L150,132 L82,108 Z" fill="${dark}"/><circle cx="100" cy="72" r="4" fill="${hc(0,60,55)}"/>`;
+      break;
+    case 'tart':
+      inner=PLATE_BASE+`<circle cx="120" cy="116" r="42" fill="${hc(34,45,58)}"/><circle cx="120" cy="116" r="42" fill="none" stroke="${hc(28,40,42)}" stroke-width="5" stroke-dasharray="6 5"/><circle cx="120" cy="116" r="30" fill="${base}"/>${[0,45,90,135,180,225,270,315].map(a=>{const rr=28,cx=120+rr*Math.cos(a*Math.PI/180),cy=116+rr*Math.sin(a*Math.PI/180);return `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="8" ry="5" fill="${light}" transform="rotate(${a} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`;}).join('')}`;
+      break;
+    case 'bake':
+      inner=`<ellipse cx="120" cy="146" rx="66" ry="9" fill="rgba(10,12,9,.16)"/><rect x="54" y="80" width="132" height="54" rx="10" fill="#efece3"/><rect x="60" y="86" width="120" height="42" rx="6" fill="${base}"/>${Array.from({length:10}).map((_,i)=>{const bx=66+(i*11)%108,by=92+((i*7)%30);return `<ellipse cx="${bx}" cy="${by}" rx="9" ry="6" fill="${light}" opacity=".8"/>`;}).join('')}`;
+      break;
+    case 'pancake':
+      inner=`<ellipse cx="120" cy="140" rx="52" ry="8" fill="rgba(10,12,9,.16)"/><ellipse cx="120" cy="128" rx="50" ry="12" fill="${hc(38,55,58)}"/><ellipse cx="120" cy="114" rx="46" ry="11" fill="${base}"/><ellipse cx="120" cy="100" rx="42" ry="10" fill="${light}"/><rect x="112" y="90" width="10" height="8" rx="2" fill="#fce9a8"/><path d="M84,96 Q100,108 90,118 Q112,128 100,138" stroke="#caa23c" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      break;
+    case 'dessert-cup':
+      inner=`<ellipse cx="120" cy="146" rx="42" ry="7" fill="rgba(10,12,9,.16)"/><path d="M84,86 L96,138 Q120,146 144,138 L156,86 Z" fill="#efece3"/><path d="M88,92 L98,132 Q120,138 142,132 L152,92 Z" fill="${base}"/><path d="M92,86 Q120,74 148,86 Q120,96 92,86Z" fill="${light}"/><circle cx="122" cy="80" r="5" fill="${hc(2,55,48)}"/>`;
+      break;
+    case 'taco':
+      inner=PLATE_BASE+`<path d="M70,120 Q120,74 170,120 Q120,102 70,120Z" fill="${hc(42,60,64)}"/><path d="M78,116 Q90,102 100,108 Q104,98 116,104" stroke="${hc(100,42,40)}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="112" cy="106" r="4" fill="${hc(6,60,52)}"/><circle cx="132" cy="104" r="4" fill="#fff"/><circle cx="98" cy="110" r="3.5" fill="${hc(100,42,40)}"/>`;
+      break;
+    default:
+      inner=PLATE_BASE+`<circle cx="120" cy="116" r="34" fill="${base}"/>`;
+  }
+  return `<svg viewBox="0 0 240 190" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
+}
+const DISH_MAP={
+  'omelette-fines-herbes':'omelette','ratatouille':'curry','quiche-lorraine':'tart','gratin-dauphinois':'bake',
+  'soupe-oignon':'soup','salade-nicoise':'salad','croque-monsieur':'sandwich','blanquette-veau':'curry',
+  'poulet-basquaise':'curry','tarte-pommes':'tart','crepes':'pancake','soupe-legumes':'soup',
+  'carbonara':'pasta','bolognaise':'pasta','risotto-champignons':'rice','minestrone':'soup',
+  'bruschetta':'toast','pizza-margherita':'pizza','tiramisu':'dessert-cup','salade-caprese':'salad',
+  'curry-japonais':'curry','poulet-teriyaki':'grilled','soupe-miso':'soup','onigiri-thon':'rice',
+  'riz-cantonais':'rice','nouilles-udon':'noodles','guacamole':'dip','tacos-poulet':'taco',
+  'chili-con-carne':'curry','quesadillas':'sandwich','salsa-pico-de-gallo':'dip','curry-legumes':'curry',
+  'dahl-lentilles':'curry','tikka-masala':'curry','couscous-vegetarien':'curry','tajine-poulet-abricots':'curry',
+  'riz-basmati-epices':'rice','burger-maison':'burger','mac-and-cheese':'pasta','pancakes':'pancake',
+  'sandwich-club':'sandwich','salade-cesar':'salad','wraps-poulet':'taco','fondant-chocolat':'dessert-cup',
+  'mousse-chocolat':'dessert-cup','cookies':'cookies','riz-au-lait':'dessert-cup','crumble-pommes':'bake',
+  'banana-bread':'cake','toast-avocat-oeuf':'toast','salade-pates-rapide':'pasta'
+};
+function photoHTML(r){
+  const type=DISH_MAP[r.id]||'default';
+  let h=0; for(let i=0;i<r.id.length;i++) h=(h*31+r.id.charCodeAt(i))>>>0;
+  const hue=h%360;
+  return `<div class="photo-art">${dishArt(type,hue)}</div><img class="photo-real" src="images/${r.id}.jpg" alt="${r.titre}" loading="lazy" onerror="this.remove()">`;
+}
+
+/* ---------------- Utils ---------------- */
+function normalize(str){
+  return (str||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ');
+}
+function levenshtein(a,b){
+  const m=a.length,n=b.length;
+  if(!m) return n; if(!n) return m;
+  const dp=Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i;
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const cost=a[i-1]===b[j-1]?0:1;
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+cost);
+  }
+  return dp[m][n];
+}
+function ingredientCandidates(ing){ return [ing.name, ...(ing.syn||[])]; }
+function searchIngredients(query,limit=8){
+  const q=normalize(query);
+  if(!q) return [];
+  const scored=[];
+  for(const ing of ING){
+    let best=Infinity;
+    for(const c of ingredientCandidates(ing)){
+      const nc=normalize(c);
+      if(nc===q){ best=-2; break; }
+      if(nc.startsWith(q)){ best=Math.min(best,-1); continue; }
+      if(nc.includes(q)){ best=Math.min(best,0); continue; }
+      const qSing=q.endsWith('s')&&q.length>3?q.slice(0,-1):q;
+      if(nc===qSing){ best=Math.min(best,-1); continue; }
+      const threshold=nc.length<=5?1:2;
+      if(q.length>=3){
+        const d=levenshtein(q,nc);
+        if(d<=threshold) best=Math.min(best,1+d);
+      }
+    }
+    if(best<Infinity) scored.push({ing,score:best});
+  }
+  scored.sort((a,b)=>a.score-b.score);
+  return scored.slice(0,limit).map(s=>s.ing);
+}
+function fmtQty(qty,unit){
+  const unitLabels={cas:'c. à soupe',cac:'c. à café',g:'g',kg:'kg',ml:'ml',l:'l','':'', 'gousse':qty>1?'gousses':'gousse','branche':qty>1?'branches':'branche','tranche':qty>1?'tranches':'tranche','pincée':'pincée','feuille':qty>1?'feuilles':'feuille','boîte':qty>1?'boîtes':'boîte','sachet':qty>1?'sachets':'sachet'};
+  const q=Number.isInteger(qty)?qty:qty.toFixed(1).replace(/\.0$/,'');
+  const u=unitLabels[unit]!==undefined?unitLabels[unit]:unit;
+  return u?`${q} ${u}`:`${q}`;
+}
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+/* ---------------- State ---------------- */
+const state={
+  selected:[],           // ingredient ids
+  favorites:[],          // recipe ids
+  history:[],            // recipe ids, most recent first
+  sort:'match',
+  cuisine:'all',
+  diets:new Set(),
+  activeCat:'fruits',
+  inspCat:'toutes',
+};
+
+/* ---------------- Matching engine ---------------- */
+function computeMatches(){
+  const selSet=new Set(state.selected);
+  return R.map(r=>{
+    const total=r.ing.length;
+    const have=r.ing.filter(i=>selSet.has(i.id));
+    const missing=r.ing.filter(i=>!selSet.has(i.id));
+    const pct=total?Math.round((have.length/total)*100):0;
+    return {...r,matchPct:pct,missing,have};
+  });
+}
+function suggestNextIngredients(limit=3){
+  const selSet=new Set(state.selected);
+  const scores={};
+  R.forEach(r=>{
+    const missing=r.ing.filter(i=>!selSet.has(i.id));
+    if(missing.length===1){
+      const id=missing[0].id;
+      scores[id]=(scores[id]||0)+1;
+    }
+  });
+  return Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([id,count])=>({ing:ING_BY_ID[id],count}));
+}
+const DIFF_ORDER={facile:0,moyen:1,difficile:2};
+
+/* ---------------- Rendering: ingredients picker ---------------- */
+const CATS=['fruits','legumes','feculents','laitiers','proteines','epices'];
+function renderCatTabs(){
+  const el=document.getElementById('catTabs');
+  el.innerHTML=CATS.map(c=>`<button class="cat-tab ${state.activeCat===c?'active':''}" data-cat="${c}">${CAT_LABELS[c]}</button>`).join('');
+}
+function renderIngGrid(){
+  const el=document.getElementById('ingGrid');
+  const items=ING.filter(i=>i.cat===state.activeCat);
+  el.innerHTML=items.map(i=>`<button class="ing-chip ${state.selected.includes(i.id)?'selected':''}" data-ing="${i.id}"><span class="em">${i.em}</span>${i.name}</button>`).join('');
+}
+function renderSelectedChips(){
+  const el=document.getElementById('selectedChips');
+  document.getElementById('selCount').textContent=`(${state.selected.length})`;
+  if(!state.selected.length){
+    el.innerHTML=`<span class="empty-hint">Aucun ingrédient sélectionné pour l'instant — commencez à taper ou cliquez ci-dessus.</span>`;
+  } else {
+    el.innerHTML=state.selected.map(id=>{
+      const i=ING_BY_ID[id]; if(!i) return '';
+      return `<span class="sel-chip">${i.em} ${i.name}<button data-remove="${id}" aria-label="Retirer ${i.name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>`;
+    }).join('');
+  }
+  renderSmartSuggest();
+  syncIngGridSelection();
+}
+function syncIngGridSelection(){
+  document.querySelectorAll('.ing-chip').forEach(btn=>{
+    btn.classList.toggle('selected', state.selected.includes(btn.dataset.ing));
+  });
+}
+function renderSmartSuggest(){
+  const wrap=document.getElementById('smartSuggest');
+  const list=state.selected.length?suggestNextIngredients(3):[];
+  if(!list.length){ wrap.style.display='none'; return; }
+  wrap.style.display='flex';
+  document.getElementById('suggestChips').innerHTML=list.map(s=>
+    `<button class="suggest-chip" data-add="${s.ing.id}">${s.ing.em} ${s.ing.name} <span class="mono">+${s.count}</span></button>`
+  ).join('');
+}
+function addIngredient(id){
+  if(!state.selected.includes(id)){
+    state.selected.push(id);
+    renderSelectedChips();
+    renderResults();
+    renderStats();
+  }
+}
+function removeIngredient(id){
+  state.selected=state.selected.filter(x=>x!==id);
+  renderSelectedChips();
+  renderResults();
+}
+
+/* ---------------- Autocomplete ---------------- */
+const acEl=document.getElementById('autocomplete');
+const searchInput=document.getElementById('ingSearch');
+function renderAutocomplete(query){
+  const results=searchIngredients(query,8);
+  if(!query){ acEl.classList.remove('open'); acEl.innerHTML=''; return; }
+  if(!results.length){
+    acEl.innerHTML=`<div class="ac-empty">Aucun ingrédient trouvé pour « ${query} »</div>`;
+  } else {
+    acEl.innerHTML=results.map(i=>`<div class="ac-item" data-ing="${i.id}"><span class="em">${i.em}</span>${i.name}<span class="cat">${CAT_LABELS[i.cat]}</span></div>`).join('');
+  }
+  acEl.classList.add('open');
+}
+searchInput.addEventListener('input',e=>renderAutocomplete(e.target.value));
+searchInput.addEventListener('focus',e=>{ if(e.target.value) renderAutocomplete(e.target.value); });
+acEl.addEventListener('click',e=>{
+  const item=e.target.closest('.ac-item'); if(!item) return;
+  addIngredient(item.dataset.ing);
+  searchInput.value=''; acEl.classList.remove('open'); searchInput.focus();
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.search-row')) acEl.classList.remove('open');
+});
+searchInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const results=searchIngredients(searchInput.value,1);
+    if(results.length){ addIngredient(results[0].id); searchInput.value=''; acEl.classList.remove('open'); }
+  }
+});
+
+document.getElementById('camBtn').addEventListener('click',()=>{
+  toast(`La reconnaissance par photo nécessite une IA de vision connectée à un serveur — ajoutez vos ingrédients via la recherche pour l'instant, c'est tout aussi rapide.`);
+});
+
+document.getElementById('catTabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.cat-tab'); if(!btn) return;
+  state.activeCat=btn.dataset.cat;
+  renderCatTabs(); renderIngGrid();
+});
+document.getElementById('ingGrid').addEventListener('click',e=>{
+  const btn=e.target.closest('.ing-chip'); if(!btn) return;
+  const id=btn.dataset.ing;
+  if(state.selected.includes(id)) removeIngredient(id); else addIngredient(id);
+});
+document.getElementById('selectedChips').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-remove]'); if(!btn) return;
+  removeIngredient(btn.dataset.remove);
+});
+document.getElementById('suggestChips').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-add]'); if(!btn) return;
+  addIngredient(btn.dataset.add);
+});
+
+/* ---------------- Results ---------------- */
+function renderCuisineMenu(){
+  const el=document.getElementById('cuisineMenu');
+  const opts=[{v:'all',l:'Toutes'},...ALL_CUISINES.map(c=>({v:c,l:CUISINE_LABELS[c]||c}))];
+  el.innerHTML=opts.map(o=>`<button data-cuisine="${o.v}" class="${state.cuisine===o.v?'active':''}">${o.l}</button>`).join('');
+}
+function passesFilters(r){
+  if(state.cuisine!=='all' && r.cuisine!==state.cuisine) return false;
+  for(const d of state.diets){ if(!r.filtres[d]) return false; }
+  return true;
+}
+function sortRecipes(list){
+  const arr=[...list];
+  switch(state.sort){
+    case 'temps': arr.sort((a,b)=>(a.prep+a.cuisson)-(b.prep+b.cuisson)); break;
+    case 'difficulte': arr.sort((a,b)=>DIFF_ORDER[a.diff]-DIFF_ORDER[b.diff]); break;
+    case 'calories': arr.sort((a,b)=>a.cal-b.cal); break;
+    case 'popularite': arr.sort((a,b)=>b.pop-a.pop); break;
+    default: arr.sort((a,b)=> b.matchPct-a.matchPct || (a.prep+a.cuisson)-(b.prep+b.cuisson));
+  }
+  return arr;
+}
+function recipeCardHTML(r){
+  const hasIngredients=state.selected.length>0;
+  const badge= !hasIngredients ? '' : (r.matchPct===100
+    ? `<span class="card-badge badge-100">100% prêt</span>`
+    : r.matchPct>=50 ? `<span class="card-badge badge-partial">${r.matchPct}% • ${r.missing.length} manquant(s)</span>` : '');
+  const isFav=state.favorites.includes(r.id);
+  const missingLine = hasIngredients && r.missing.length && r.matchPct<100
+    ? `<div class="card-missing">Manque : <b>${r.missing.slice(0,3).map(m=>ING_BY_ID[m.id].name).join(', ')}${r.missing.length>3?'…':''}</b></div>` : '';
+  return `<article class="recipe-card" data-recipe="${r.id}">
+    <div class="card-photo">
+      ${photoHTML(r)}
+      ${badge}
+      <button class="card-fav ${isFav?'active':''}" data-fav="${r.id}" aria-label="Favori"><svg viewBox="0 0 24 24" fill="${isFav?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 000-7.8z"/></svg></button>
+    </div>
+    <div class="card-body">
+      <h3 class="card-title">${r.titre}</h3>
+      <div class="card-meta">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>${r.prep+r.cuisson} min</span>
+        <span>${r.diff}</span>
+        <span>${r.cal} kcal</span>
+        <span>${'€'.repeat(r.cout)}</span>
+      </div>
+      ${missingLine}
+      <div class="card-tags">${(r.filtres.vegan?'<span class="tag">Vegan</span>':r.filtres.vegetarien?'<span class="tag">Végé</span>':'')}${r.filtres.sansGluten?'<span class="tag">S. gluten</span>':''}</div>
+    </div>
+  </article>`;
+}
+function renderResults(){
+  document.getElementById('resultCount').textContent = state.selected.length ? computeMatches().filter(r=>passesFilters(r)&&r.matchPct>0).length : R.filter(passesFilters).length;
+  const grid=document.getElementById('recipeGrid');
+  let list;
+  if(state.selected.length){
+    list=computeMatches().filter(r=>passesFilters(r) && r.matchPct>0);
+  } else {
+    list=R.filter(passesFilters).map(r=>({...r,matchPct:0,missing:[]}));
+  }
+  list=sortRecipes(list);
+  if(!list.length){
+    grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <h3>Aucune recette ne correspond</h3>
+      <p>Essayez d'ajouter un ingrédient de plus, ou retirez un filtre actif.</p>
+    </div>`;
+    return;
+  }
+  grid.innerHTML=list.map(recipeCardHTML).join('');
+}
+
+document.getElementById('sortBtn').addEventListener('click',()=>toggleMenu('sortMenu'));
+document.getElementById('cuisineBtn').addEventListener('click',()=>toggleMenu('cuisineMenu'));
+function toggleMenu(id){
+  document.querySelectorAll('.select-menu').forEach(m=>{ if(m.id!==id) m.classList.remove('open'); });
+  document.getElementById(id).classList.toggle('open');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.select-wrap')) document.querySelectorAll('.select-menu').forEach(m=>m.classList.remove('open'));
+});
+document.getElementById('sortMenu').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-sort]'); if(!btn) return;
+  state.sort=btn.dataset.sort;
+  document.querySelectorAll('#sortMenu button').forEach(b=>b.classList.toggle('active',b===btn));
+  document.getElementById('sortBtn').firstChild.textContent='Trier : '+btn.textContent.trim()+' ';
+  renderResults();
+});
+document.getElementById('cuisineMenu').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-cuisine]'); if(!btn) return;
+  state.cuisine=btn.dataset.cuisine;
+  renderCuisineMenu();
+  document.getElementById('cuisineBtn').firstChild.textContent='Cuisine : '+btn.textContent.trim()+' ';
+  renderResults();
+});
+document.querySelectorAll('.filter-pill').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const d=btn.dataset.diet;
+    if(state.diets.has(d)) state.diets.delete(d); else state.diets.add(d);
+    btn.classList.toggle('active');
+    renderResults();
+  });
+});
+
+/* delegated click for recipe cards (results + inspiration + strips) */
+document.addEventListener('click',e=>{
+  const favBtn=e.target.closest('[data-fav]');
+  if(favBtn){
+    const id=favBtn.dataset.fav;
+    if(state.favorites.includes(id)){ state.favorites=state.favorites.filter(x=>x!==id); toast('Retiré des favoris'); }
+    else { state.favorites.push(id); toast('Ajouté aux favoris'); }
+    renderResults(); renderInspiration(); renderHistory();
+    return;
+  }
+  const card=e.target.closest('[data-recipe]');
+  if(card){ openRecipeModal(card.dataset.recipe); }
+});
+
+/* ---------------- Inspiration ---------------- */
+const INSP_CATS=[
+  {id:'toutes',label:'Toutes'},
+  {id:'rapide',label:'Rapide & facile'},
+  {id:'vegetarien-friendly',label:'Végétarien'},
+  {id:'gourmand',label:'Gourmand'},
+  {id:'plat-mijote',label:'Un peu plus technique'},
+  {id:'dessert',label:'Desserts'},
+  {id:'healthy',label:'Healthy'},
+];
+function renderInspPills(){
+  document.getElementById('inspPills').innerHTML=INSP_CATS.map(c=>
+    `<button class="insp-pill ${state.inspCat===c.id?'active':''}" data-insp="${c.id}">${c.label}</button>`
+  ).join('');
+}
+function renderInspiration(){
+  const list = state.inspCat==='toutes' ? R : R.filter(r=>r.cats.includes(state.inspCat));
+  document.getElementById('inspGrid').innerHTML = list.slice(0,12).map(r=>recipeCardHTML({...r,matchPct:0,missing:[]})).join('');
+}
+document.getElementById('inspPills').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-insp]'); if(!btn) return;
+  state.inspCat=btn.dataset.insp;
+  renderInspPills(); renderInspiration();
+});
+
+/* ---------------- History strip ---------------- */
+function renderHistory(){
+  const wrap=document.getElementById('historyWrap');
+  if(!state.history.length){ wrap.innerHTML=''; return; }
+  wrap.innerHTML=`<h3 style="font-family:var(--font-mono);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--fg-faint);margin-bottom:16px">Consultées récemment</h3>
+  <div class="strip">${state.history.map(id=>{
+    const r=R.find(x=>x.id===id); if(!r) return '';
+    return `<div class="strip-card" data-recipe="${r.id}"><div class="em">${r.em}</div><div class="t">${r.titre}</div></div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------------- Recipe modal ---------------- */
+let currentModalRecipe=null, currentServings=null;
+function openRecipeModal(id){
+  const r=R.find(x=>x.id===id); if(!r) return;
+  currentModalRecipe=r; currentServings=r.portions;
+  state.history=[id,...state.history.filter(x=>x!==id)].slice(0,8);
+  renderHistory();
+  renderModalContent();
+  document.getElementById('recipeModalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function renderModalContent(){
+  const r=currentModalRecipe; if(!r) return;
+  const ratio=currentServings/r.portions;
+  const selSet=new Set(state.selected);
+  const isFav=state.favorites.includes(r.id);
+  const ingHTML=r.ing.map(i=>{
+    const ing=ING_BY_ID[i.id];
+    const have=selSet.has(i.id);
+    const q=fmtQty(+(i.qty*ratio).toFixed(2),i.u);
+    return `<li class="${have?'have':'miss'}"><span class="txt"><span class="dot"></span>${ing.em} ${ing.name}</span><span class="q">${q}</span></li>`;
+  }).join('');
+  const stepsHTML=r.etapes.map(s=>`<li><span>${s}</span></li>`).join('');
+  document.getElementById('recipeModal').innerHTML=`
+    <button class="modal-close" data-close><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="rm-photo">${photoHTML(r)}</div>
+    <div class="rm-body">
+      <div class="rm-tags">
+        <span class="tag">${CUISINE_LABELS[r.cuisine]||r.cuisine}</span>
+        ${r.filtres.vegan?'<span class="tag">Vegan</span>':r.filtres.vegetarien?'<span class="tag">Végétarien</span>':''}
+        ${r.filtres.sansGluten?'<span class="tag">Sans gluten</span>':''}
+        ${r.filtres.halal?'<span class="tag">Halal</span>':''}
+      </div>
+      <h2 class="rm-title">${r.titre}</h2>
+      <div class="rm-stats">
+        <div class="rm-stat"><span>Préparation</span><b>${r.prep} min</b></div>
+        <div class="rm-stat"><span>Cuisson</span><b>${r.cuisson} min</b></div>
+        <div class="rm-stat"><span>Difficulté</span><b>${r.diff}</b></div>
+        <div class="rm-stat"><span>Coût</span><b>${'€'.repeat(r.cout)}</b></div>
+        <div class="rm-stat"><span>Portions</span><div class="servings-adjust"><button data-serv="-1">−</button><b id="servVal">${currentServings}</b><button data-serv="1">+</button></div></div>
+      </div>
+      <div class="rm-grid">
+        <div class="rm-block">
+          <h4>Ingrédients</h4>
+          <ul class="ing-list">${ingHTML}</ul>
+          <div class="nutri-grid">
+            <div><b>${Math.round(r.cal*ratio)}</b><span>kcal</span></div>
+            <div><b>${Math.round(r.nutri.p*ratio)}g</b><span>Protéines</span></div>
+            <div><b>${Math.round(r.nutri.g*ratio)}g</b><span>Glucides</span></div>
+          </div>
+        </div>
+        <div class="rm-block">
+          <h4>Préparation</h4>
+          <ol class="steps">${stepsHTML}</ol>
+          <div class="rm-note"><b>Conseil —</b> ${r.conseil}</div>
+          <div class="rm-note"><b>Variante —</b> ${r.variante}</div>
+        </div>
+      </div>
+      <div style="margin-top:28px;display:flex;gap:12px">
+        <button class="btn btn-primary" id="modalFavBtn">${isFav?'★ Dans vos favoris':'☆ Ajouter aux favoris'}</button>
+      </div>
+    </div>`;
+}
+document.getElementById('recipeModal').addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')){ closeModal('recipeModalOverlay'); return; }
+  const sb=e.target.closest('[data-serv]');
+  if(sb){
+    const d=+sb.dataset.serv;
+    currentServings=Math.max(1,currentServings+d);
+    document.getElementById('servVal').textContent=currentServings;
+    renderModalContent();
+    return;
+  }
+  if(e.target.closest('#modalFavBtn')){
+    const id=currentModalRecipe.id;
+    if(state.favorites.includes(id)) state.favorites=state.favorites.filter(x=>x!==id);
+    else state.favorites.push(id);
+    renderModalContent(); renderResults(); renderInspiration();
+  }
+});
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow='';
+}
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click',e=>{ if(e.target===ov) closeModal(ov.id); });
+});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{
+  closeModal(b.closest('.modal-overlay').id);
+}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') document.querySelectorAll('.modal-overlay.open').forEach(ov=>closeModal(ov.id));
+});
+document.getElementById('openMentions').addEventListener('click',()=>document.getElementById('mentionsOverlay').classList.add('open'));
+document.getElementById('openPrivacy').addEventListener('click',()=>document.getElementById('privacyOverlay').classList.add('open'));
+
+/* ---------------- Theme ---------------- */
+document.getElementById('themeToggle').addEventListener('click',()=>{
+  const html=document.documentElement;
+  const next=html.getAttribute('data-theme')==='dark'?'light':'dark';
+  html.setAttribute('data-theme',next);
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', next==='dark'?'#0c0d0b':'#f6f5f1');
+});
+
+/* ---------------- Header scroll state ---------------- */
+const header=document.getElementById('siteHeader');
+window.addEventListener('scroll',()=>{ header.classList.toggle('scrolled', window.scrollY>10); },{passive:true});
+
+/* ---------------- Reveal on scroll ---------------- */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const revealObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); revealObserver.unobserve(en.target); } });
+},{threshold:0.12});
+function observeReveals(){ document.querySelectorAll('.reveal:not(.in)').forEach(el=>revealObserver.observe(el)); }
+
+/* ---------------- Stats ---------------- */
+function renderStats(){
+  document.getElementById('statRecipes').textContent=RECIPE_COUNT;
+  document.getElementById('statIngredients').textContent=ING.length;
+}
+
+/* ---------------- Init ---------------- */
+function init(){
+  document.getElementById('year').textContent=new Date().getFullYear();
+  renderCatTabs(); renderIngGrid(); renderSelectedChips();
+  renderCuisineMenu(); renderResults();
+  renderInspPills(); renderInspiration();
+  renderStats(); renderHistory();
+  observeReveals();
+  initHeroScene();
+}
+document.addEventListener('DOMContentLoaded',init);
+
+/* ================================================================
+   Scène 3D — fruits/légumes stylisés qui se décomposent en
+   particules au scroll et se recomposent au retour en haut.
+   ================================================================ */
+let scene,camera,renderer,clock,fruitGroup,particleSys,heroKeyLight;
+let mouseX=0,mouseY=0,targetMouseX=0,targetMouseY=0;
+let heroRunning=false;
+
+function makeGradientTexture(stops){
+  const canvas=document.createElement('canvas');
+  canvas.width=256; canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,0,256);
+  stops.forEach(s=>grad.addColorStop(s[0],s[1]));
+  ctx.fillStyle=grad; ctx.fillRect(0,0,256,256);
+  for(let i=0;i<45;i++){
+    ctx.globalAlpha=0.03+Math.random()*0.05;
+    ctx.beginPath();
+    ctx.arc(Math.random()*256,Math.random()*256,Math.random()*16+3,0,Math.PI*2);
+    ctx.fillStyle=Math.random()>0.5?'#000':'#fff';
+    ctx.fill();
+  }
+  const tex=new THREE.CanvasTexture(canvas);
+  tex.needsUpdate=true;
+  return tex;
+}
+function buildFruitMeshes(){
+  // Seulement 2 aliments (1 fruit, 1 légume), volontairement plus détaillés et réalistes.
+  const items=[];
+  const appleGeo=new THREE.SphereGeometry(1.15,64,64);
+  appleGeo.scale(1,0.9,1);
+  const appleTex=makeGradientTexture([[0,'#7c1f16'],[0.4,'#c9402d'],[0.58,'#e77b52'],[0.72,'#e0a24f'],[1,'#b3392a']]);
+  const appleMat=new THREE.MeshStandardMaterial({map:appleTex,roughness:0.38,metalness:0.05,transparent:true,opacity:1});
+  const apple=new THREE.Mesh(appleGeo,appleMat);
+  apple.position.set(-2.2,0.5,0);
+  apple.userData.particleColor=0xd9503d;
+  apple.userData.floatSeed=0;
+  items.push({mesh:apple,geometry:appleGeo});
+
+  const stemGeo=new THREE.CylinderGeometry(0.045,0.065,0.4,8);
+  const stemMat=new THREE.MeshStandardMaterial({color:0x5b4327,roughness:0.75,transparent:true,opacity:1});
+  const stem=new THREE.Mesh(stemGeo,stemMat);
+  stem.position.set(-2.22,1.42,0.02);
+  stem.rotation.z=0.2;
+  stem.userData.particleColor=0x5b4327;
+  stem.userData.floatSeed=0;
+  items.push({mesh:stem,geometry:stemGeo});
+
+  const profile=[
+    new THREE.Vector2(0.0,1.25), new THREE.Vector2(0.46,1.1), new THREE.Vector2(0.5,0.6),
+    new THREE.Vector2(0.4,0.0), new THREE.Vector2(0.28,-0.6), new THREE.Vector2(0.12,-1.1),
+    new THREE.Vector2(0.0,-1.25)
+  ];
+  const carrotGeo=new THREE.LatheGeometry(profile,40);
+  const carrotTex=makeGradientTexture([[0,'#9c4a12'],[0.5,'#e8842c'],[1,'#f3ad63']]);
+  const carrotMat=new THREE.MeshStandardMaterial({map:carrotTex,roughness:0.48,metalness:0.04,transparent:true,opacity:1});
+  const carrot=new THREE.Mesh(carrotGeo,carrotMat);
+  carrot.position.set(2.5,-0.4,-0.6);
+  carrot.rotation.z=Math.PI*0.38;
+  carrot.userData.particleColor=0xe8842c;
+  carrot.userData.floatSeed=1.6;
+  items.push({mesh:carrot,geometry:carrotGeo});
+
+  items.forEach(it=>{
+    it.mesh.userData.basePosition=it.mesh.position.clone();
+    it.mesh.userData.baseRotation=it.mesh.rotation.clone();
+  });
+  return items;
+}
+
+function buildParticleSystem(meshMeta){
+  const formed=[],scattered=[],colors=[],stagger=[];
+  meshMeta.forEach(({mesh,geometry})=>{
+    const pos=geometry.attributes.position;
+    const colorSrc=mesh.userData.particleColor!==undefined?mesh.userData.particleColor:mesh.material.color;
+    const c=new THREE.Color(colorSrc);
+    for(let i=0;i<pos.count;i++){
+      const local=new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i));
+      local.applyEuler(mesh.rotation);
+      const world=local.add(mesh.position);
+      formed.push(world.x,world.y,world.z);
+      const radius=10+Math.random()*17;
+      const theta=Math.random()*Math.PI*2;
+      const phi=Math.acos((Math.random()*2)-1);
+      scattered.push(
+        radius*Math.sin(phi)*Math.cos(theta),
+        radius*Math.sin(phi)*Math.sin(theta)*0.6,
+        radius*Math.cos(phi)-2
+      );
+      colors.push(c.r,c.g,c.b);
+      stagger.push(Math.random());
+    }
+  });
+  const geometry=new THREE.BufferGeometry();
+  const current=new Float32Array(formed);
+  geometry.setAttribute('position',new THREE.BufferAttribute(current,3));
+  geometry.setAttribute('color',new THREE.BufferAttribute(new Float32Array(colors),3));
+  const material=new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});
+  const points=new THREE.Points(geometry,material);
+  return {points,formed:new Float32Array(formed),scattered:new Float32Array(scattered),current,stagger:new Float32Array(stagger)};
+}
+
+function easeInOutCubic(t){ return t<0.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; }
+function easeOutCubic(t){ return 1-Math.pow(1-t,3); }
+
+function initHeroScene(){
+  const canvas=document.getElementById('hero-canvas');
+  if(!canvas) return;
+  try{
+    if(typeof THREE==='undefined') throw new Error('THREE indisponible');
+    scene=new THREE.Scene();
+    const w=canvas.clientWidth||window.innerWidth, h=canvas.clientHeight||window.innerHeight;
+    camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
+    camera.position.set(0,0,12);
+    renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.setSize(w,h);
+
+    scene.add(new THREE.AmbientLight(0xffffff,0.55));
+    heroKeyLight=new THREE.PointLight(0x8fd9a8,2.2,60);
+    heroKeyLight.position.set(5,5,6);
+    scene.add(heroKeyLight);
+    const rim=new THREE.PointLight(0xffffff,1.3,60);
+    rim.position.set(-6,-3,4);
+    scene.add(rim);
+
+    fruitGroup=new THREE.Group();
+    const meta=buildFruitMeshes();
+    meta.forEach(m=>fruitGroup.add(m.mesh));
+    scene.add(fruitGroup);
+
+    particleSys=buildParticleSystem(meta);
+    scene.add(particleSys.points);
+
+    clock=new THREE.Clock();
+    heroRunning=true;
+    canvas.classList.add('ready');
+    requestAnimationFrame(animateHero);
+    window.addEventListener('resize',onHeroResize);
+    window.addEventListener('scroll',onHeroScroll,{passive:true});
+    if(!reduceMotion){ window.addEventListener('mousemove',onHeroMouseMove,{passive:true}); }
+  }catch(err){
+    console.warn('Scène 3D indisponible, repli statique.',err);
+    canvas.classList.add('static-fallback');
+  }
+}
+function onHeroMouseMove(e){
+  targetMouseX=(e.clientX/window.innerWidth-0.5)*2;
+  targetMouseY=(e.clientY/window.innerHeight-0.5)*2;
+}
+function onHeroResize(){
+  const canvas=document.getElementById('hero-canvas');
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h) return;
+  camera.aspect=w/h; camera.updateProjectionMatrix();
+  renderer.setSize(w,h);
+}
+let scrollTicking=false;
+function onHeroScroll(){
+  if(scrollTicking) return;
+  scrollTicking=true;
+  requestAnimationFrame(()=>{ updateHeroForScroll(); scrollTicking=false; });
+}
+function updateHeroForScroll(){
+  // Distance courte et volontairement indépendante de la hauteur du hero :
+  // la décomposition doit être visible dès les tout premiers pixels de scroll.
+  const triggerDistance=Math.min(window.innerHeight*0.5,420);
+  const progress=Math.min(Math.max(window.scrollY/triggerDistance,0),1);
+  fruitGroup.children.forEach(mesh=>{ mesh.material.opacity=Math.max(0,1-progress*1.7); });
+  particleSys.points.material.opacity=Math.min(0.95,easeOutCubic(progress)*1.3);
+  const {formed,scattered,current,stagger}=particleSys;
+  const spread=0.55;
+  const n=current.length/3;
+  for(let i=0;i<n;i++){
+    const start=stagger[i]*spread;
+    const local=Math.min(Math.max((progress-start)/(1-start),0),1);
+    const eased=easeOutCubic(local);
+    const i3=i*3;
+    current[i3]=formed[i3]+(scattered[i3]-formed[i3])*eased;
+    current[i3+1]=formed[i3+1]+(scattered[i3+1]-formed[i3+1])*eased;
+    current[i3+2]=formed[i3+2]+(scattered[i3+2]-formed[i3+2])*eased;
+  }
+  particleSys.points.geometry.attributes.position.needsUpdate=true;
+}
+function animateHero(){
+  if(!heroRunning) return;
+  requestAnimationFrame(animateHero);
+  const t=clock.getElapsedTime();
+  if(!reduceMotion){
+    mouseX+=(targetMouseX-mouseX)*0.05;
+    mouseY+=(targetMouseY-mouseY)*0.05;
+  }
+  camera.position.x=mouseX*1.2;
+  camera.position.y=-mouseY*0.7;
+  camera.lookAt(0,0,0);
+  if(heroKeyLight){ heroKeyLight.position.x=5+mouseX*3; heroKeyLight.position.y=5+mouseY*3; }
+  fruitGroup.children.forEach(mesh=>{
+    const seed=mesh.userData.floatSeed||0;
+    const amp=reduceMotion?0.06:0.25;
+    mesh.position.y=mesh.userData.basePosition.y+Math.sin(t*0.6+seed)*amp;
+    if(!reduceMotion){
+      mesh.rotation.x=mesh.userData.baseRotation.x+t*0.15+seed;
+      mesh.rotation.y=mesh.userData.baseRotation.y+t*0.2+seed;
+    }
+  });
+  if(particleSys && !reduceMotion){ particleSys.points.rotation.y=t*0.025; }
+  renderer.render(scene,camera);
+}
+</script>
+</body>
+</html>
